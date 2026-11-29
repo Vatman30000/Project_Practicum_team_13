@@ -19,7 +19,7 @@ BASE_NUMERIC = [
     "snowfall",
 ]
 
-CAT_COLUMNS = ["seasons", "holiday", "functioning_day"]
+CAT_COLUMNS = ["seasons", "holiday"]
 
 _TIME_FEATURE_COLUMNS = [
     "day_of_week",
