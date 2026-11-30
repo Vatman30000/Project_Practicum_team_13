@@ -7,7 +7,7 @@
   "split": {
     "train_frac": 0.70,
     "val_frac": 0.15,
-    "keep_non_functioning": true,
+    "keep_non_functioning": false,
     "cv_splits": 4,
     "cv_gap": 24
   },

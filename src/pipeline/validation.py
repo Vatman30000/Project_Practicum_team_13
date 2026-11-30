@@ -25,6 +25,7 @@ def working_hours_mask(df: pd.DataFrame) -> pd.Series:
     return status.eq("yes")
 
 
+
 def chronological_split(
     df: pd.DataFrame,
     cfg: SplitConfig,
@@ -43,10 +44,15 @@ def chronological_split(
 def split_with_all_hours(df: pd.DataFrame, cfg: SplitConfig) -> tuple[TimePartitions, TimePartitions]:
     """Возвращает рабочие выборки пайплайна и исходные интервалы до фильтрации."""
     n = len(df)
+
     train_end = int(n * cfg.train_frac)
     val_end = train_end + int(n * cfg.val_frac)
+
     if not (0 < train_end < val_end < n):
-        raise ValueError("Некорректные доли train/val: проверьте train_frac и val_frac")
+        raise ValueError(
+            "Некорректные доли train/val: "
+            "проверьте train_frac и val_frac"
+        )
 
     all_hours = (
         df.iloc[:train_end].copy(),
@@ -68,6 +74,7 @@ def split_with_all_hours(df: pd.DataFrame, cfg: SplitConfig) -> tuple[TimePartit
         filter_working_hours(all_hours[2], "Test"),
     )
     return working_hours, all_hours
+
 
 
 def make_time_series_cv(cfg: SplitConfig) -> TimeSeriesSplit:

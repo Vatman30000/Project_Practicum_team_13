@@ -22,7 +22,7 @@ BASE_NUMERIC = [
     "snowfall",
 ]
 
-CAT_COLUMNS = ["seasons", "holiday", "functioning_day"]
+CAT_COLUMNS = ["seasons", "holiday"]
 
 
 def norm_col(name: str) -> str:
