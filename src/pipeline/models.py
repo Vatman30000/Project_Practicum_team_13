@@ -1,8 +1,13 @@
 from __future__ import annotations
 
+from functools import cache
+from inspect import Parameter, signature
+from numbers import Integral, Real
+
 from sklearn.pipeline import Pipeline
 
 from .preprocess import build_preprocessor
+from .validation import clip_predictions
 
 FAMILY_BY_MODEL: dict[str, str] = {
     "linear": "linear",
@@ -24,6 +29,7 @@ _DEFAULTS: dict[str, dict] = {
         "n_estimators": 100,
         "max_depth": None,
         "min_samples_leaf": 1,
+        "n_jobs": -1,
     },
     "xgboost": {
         "n_estimators": 500,
@@ -75,44 +81,114 @@ def _make_estimator(
     random_state: int,
 ):
     """Создаёт оценщик (estimator) по имени модели."""
-    merged = {**_DEFAULTS.get(model_name, {}), **params}
-
     if model_name == "linear":
         from sklearn.linear_model import LinearRegression
 
-        return LinearRegression()
-
-    if model_name in ("ridge", "lasso", "elasticnet"):
+        cls = LinearRegression
+    elif model_name in ("ridge", "lasso", "elasticnet"):
         from sklearn.linear_model import ElasticNet, Lasso, Ridge
 
         cls = {"ridge": Ridge, "lasso": Lasso, "elasticnet": ElasticNet}[model_name]
-        return cls(**merged, random_state=random_state)
-
-    if model_name == "random_forest":
-        _require("sklearn")
+    elif model_name == "random_forest":
         from sklearn.ensemble import RandomForestRegressor
 
-        return RandomForestRegressor(**merged, random_state=random_state, n_jobs=-1)
-
-    if model_name == "xgboost":
+        cls = RandomForestRegressor
+    elif model_name == "xgboost":
         _require("xgboost")
         from xgboost import XGBRegressor
 
-        return XGBRegressor(**merged, random_state=random_state)
-
-    if model_name == "lightgbm":
+        cls = XGBRegressor
+    elif model_name == "lightgbm":
         _require("lightgbm")
         from lightgbm import LGBMRegressor
 
-        return LGBMRegressor(**merged, random_state=random_state)
-
-    if model_name == "catboost":
+        cls = LGBMRegressor
+    elif model_name == "catboost":
         _require("catboost")
         from catboost import CatBoostRegressor
 
-        return CatBoostRegressor(**merged, random_seed=random_state)
+        cls = CatBoostRegressor
+    else:
+        raise ValueError(f"Неизвестная модель: {model_name!r}")
 
-    raise ValueError(f"Неизвестная модель: {model_name!r}")
+    allowed = _model_parameter_names(model_name, cls)
+    if unknown := params.keys() - allowed:
+        raise ValueError(f"Неизвестные параметры модели {model_name}: {sorted(unknown)}")
+    estimator = cls(**effective_model_params(model_name, params, random_state))
+    validate_estimator(model_name, estimator)
+    return estimator
+
+
+def effective_model_params(model_name: str, params: dict, random_state: int) -> dict:
+    seed = {}
+    if model_name == "catboost":
+        if "random_state" not in params:
+            seed["random_seed"] = random_state
+    elif model_name != "linear":
+        seed["random_state"] = random_state
+    return {**_DEFAULTS[model_name], **seed, **params}
+
+
+def model_parameter_names(model_name: str, estimator) -> set[str]:
+    return set(_model_parameter_names(model_name, type(estimator)))
+
+
+@cache
+def _model_parameter_names(model_name: str, estimator_class: type) -> frozenset[str]:
+    names = {
+        param.name
+        for param in signature(estimator_class).parameters.values()
+        if param.kind in {Parameter.POSITIONAL_OR_KEYWORD, Parameter.KEYWORD_ONLY}
+    }
+    names.update(estimator_class().get_params(deep=False), _DEFAULTS[model_name])
+    if model_name == "lightgbm":
+        from lightgbm.basic import _ConfigAliases
+
+        for aliases in _ConfigAliases._get_all_param_aliases().values():
+            names.update(aliases)
+    return frozenset(names)
+
+
+def validate_estimator(model_name: str, estimator) -> None:
+    """Проверяет параметры без fit там, где это поддерживает оценщик."""
+    if model_name == "catboost":
+        from catboost import CatBoostError
+        from catboost.core import _check_train_params, _process_synonyms
+
+        params = estimator.get_params(deep=False)
+        try:
+            _process_synonyms(params)
+            _check_train_params(params)
+        except CatBoostError as exc:
+            raise ValueError(f"Некорректные параметры CatBoost: {exc}") from exc
+    elif hasattr(estimator, "_parameter_constraints"):
+        estimator._validate_params()
+    elif model_name in {"xgboost", "lightgbm"}:
+        params = estimator.get_params(deep=False)
+        minimums = {"n_estimators": 0, "max_depth": 0}
+        if model_name == "lightgbm":
+            minimums = {"n_estimators": 1, "num_leaves": 2}
+        for name, minimum in minimums.items():
+            value = params[name]
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, Integral) or value < minimum
+            ):
+                raise ValueError(f"{model_name}: {name} должен быть целым числом >= {minimum}")
+        rate = params["learning_rate"]
+        if rate is not None and (
+            not isinstance(rate, Real) or isinstance(rate, bool) or not rate >= 0
+            or (model_name == "lightgbm" and rate == 0)
+        ):
+            raise ValueError(f"{model_name}: недопустимое значение learning_rate: {rate!r}")
+
+
+class RegressionPipeline(Pipeline):
+    def __init__(self, steps, *, clip_negative=False, memory=None, verbose=False):
+        super().__init__(steps, memory=memory, verbose=verbose)
+        self.clip_negative = clip_negative
+
+    def predict(self, X, **params):
+        return clip_predictions(super().predict(X, **params), self.clip_negative)
 
 
 def build_pipeline(
@@ -121,6 +197,8 @@ def build_pipeline(
     num_cols: list[str] | None = None,
     cat_cols: list[str] | None = None,
     random_state: int = 42,
+    *,
+    clip_negative: bool = False,
 ) -> Pipeline:
     """Собирает полный пайплайн (предобработка + модель)."""
     if model_name not in FAMILY_BY_MODEL:
@@ -134,7 +212,10 @@ def build_pipeline(
     preprocessor = build_preprocessor(family, num_cols, cat_cols)
     estimator = _make_estimator(model_name, params or {}, random_state)
 
-    return Pipeline(steps=[("prep", preprocessor), ("model", estimator)])
+    return RegressionPipeline(
+        steps=[("prep", preprocessor), ("model", estimator)],
+        clip_negative=clip_negative,
+    )
 
 
 __all__ = ["FAMILY_BY_MODEL", "build_pipeline"]

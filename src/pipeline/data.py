@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import re
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -20,17 +23,6 @@ BASE_NUMERIC = [
 ]
 
 CAT_COLUMNS = ["seasons", "holiday"]
-
-_TIME_FEATURE_COLUMNS = [
-    "day_of_week",
-    "month",
-    "is_weekend",
-    "hour_sin",
-    "hour_cos",
-    "hour_dist_to_8",
-    "hour_dist_to_18",
-    "hour_dist_to_peak",
-]
 
 
 def norm_col(name: str) -> str:
@@ -55,28 +47,44 @@ _RENAME_MAP = {
 }
 
 
-def load_dataset(data_path: str | None = None, dataset: str = "joebeachcapital/seoul-bike-sharing/versions/1") -> pd.DataFrame:
+def load_dataset(
+    data_path: str | None = None,
+    dataset: str = "joebeachcapital/seoul-bike-sharing/versions/1",
+    *,
+    target: str = "rented_bike_count",
+) -> pd.DataFrame:
     """Загружает датасет (локальный CSV или через kagglehub) и нормализует.
 
     Возвращает DataFrame с нормализованными колонками, колонкой `date`
     типа datetime и признаком `timestamp` для сортировки. Целевая колонка
-    — `rented_bike_count`.
+    по умолчанию — `rented_bike_count`. Источник и хеш CSV доступны в attrs.
     """
     if data_path:
-        csv_path = data_path
+        csv_path = Path(data_path).expanduser().resolve()
     else:
-        import os
-
         import kagglehub
 
-        csv_path = os.path.join(kagglehub.dataset_download(dataset), "SeoulBikeData.csv")
+        csv_path = Path(kagglehub.dataset_download(dataset), "SeoulBikeData.csv").resolve()
 
-    df = pd.read_csv(csv_path, encoding="unicode_escape")
+    content = csv_path.read_bytes()
+    df = pd.read_csv(BytesIO(content), encoding="unicode_escape")
 
     df.columns = [norm_col(c) for c in df.columns]
     df = df.rename(columns=_RENAME_MAP)
 
+    if not df.columns.is_unique:
+        raise ValueError("После нормализации имён есть повторяющиеся колонки")
+    missing = {"date", *BASE_NUMERIC, *CAT_COLUMNS, target} - set(df.columns)
+    if missing:
+        raise ValueError(f"В CSV отсутствуют обязательные колонки: {sorted(missing)}")
+
     df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
+    if df["date"].isna().any():
+        raise ValueError("В CSV есть пустые даты")
+    hours = pd.to_numeric(df["hour"], errors="coerce")
+    if not (hours.between(0, 23) & hours.mod(1).eq(0)).all():
+        raise ValueError("В CSV час должен быть целым числом от 0 до 23")
+    df["hour"] = hours.astype(int)
     df["timestamp"] = df["date"] + pd.to_timedelta(df["hour"], unit="h")
     df = df.sort_values("timestamp").reset_index(drop=True)
 
@@ -84,7 +92,15 @@ def load_dataset(data_path: str | None = None, dataset: str = "joebeachcapital/s
         raise ValueError("В данных есть повторяющиеся комбинации дата + час")
     if len(df) != 8760:
         raise ValueError(f"Ожидалось 8760 строк, получено {len(df)}")
+    if not df["timestamp"].diff().iloc[1:].eq(pd.Timedelta(hours=1)).all():
+        raise ValueError("Временная сетка должна быть непрерывной с шагом в один час")
 
+    df.attrs["dataset"] = {
+        "source": "local" if data_path else "kagglehub",
+        "dataset": None if data_path else dataset,
+        "path": str(csv_path),
+        "sha256": sha256(content).hexdigest(),
+    }
     return df
 
 
@@ -110,7 +126,7 @@ def add_time_features(df: pd.DataFrame, cfg: FeatureConfig) -> pd.DataFrame:
     return out
 
 
-def feature_columns(cfg: FeatureConfig) -> list[str]:
+def feature_columns(cfg: FeatureConfig, *, keep_non_functioning: bool = True) -> list[str]:
     """Порядок признаков, подаваемых в модель (числовые + категориальные)."""
     num = list(BASE_NUMERIC)
     if cfg.day_of_week:
@@ -123,7 +139,10 @@ def feature_columns(cfg: FeatureConfig) -> list[str]:
         num += ["hour_sin", "hour_cos"]
     if cfg.hour_peak_distance:
         num += ["hour_dist_to_8", "hour_dist_to_18", "hour_dist_to_peak"]
-    return num + CAT_COLUMNS
+    cat_cols = [
+        col for col in CAT_COLUMNS if keep_non_functioning or col != "functioning_day"
+    ]
+    return num + cat_cols
 
 
 __all__ = [

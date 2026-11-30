@@ -11,21 +11,38 @@ from .config import SplitConfig
 
 _TARGET_ORIGINAL = "rented_bike_count"
 
+TimePartitions = tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
+
+
+def working_hours_mask(df: pd.DataFrame) -> pd.Series:
+    if "functioning_day" not in df.columns:
+        raise ValueError("В датасете отсутствует колонка functioning_day")
+    status = df["functioning_day"].astype("string").str.strip().str.lower()
+    valid = status.isin(("yes", "no"))
+    if not valid.all():
+        invalid = df.loc[~valid, "functioning_day"].unique().tolist()
+        raise ValueError(f"Недопустимые статусы functioning_day: {invalid!r}")
+    return status.eq("yes")
+
 
 
 def chronological_split(
     df: pd.DataFrame,
     cfg: SplitConfig,
     target: str = _TARGET_ORIGINAL,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """
-    Делит данные на train/val/test в хронологическом порядке.
+) -> TimePartitions:
+    """Делит отсортированный по времени датафрейм на train/val/test.
 
-    Если keep_non_functioning=False, исключает нерабочие
-    часы (functioning_day != 'Yes') из всех трех выборок.
+    Порядок индексов хронологический (без shuffle). Test замораживается и
+    не используется при подборе. Если `keep_non_functioning` выключен,
+    нерабочие часы отфильтровываются из всех трёх выборок после разбиения.
     """
+    selected, _ = split_with_all_hours(df, cfg)
+    return selected
 
-    # 1. Определяем границы разбиения по исходному датасету
+
+def split_with_all_hours(df: pd.DataFrame, cfg: SplitConfig) -> tuple[TimePartitions, TimePartitions]:
+    """Возвращает рабочие выборки пайплайна и исходные интервалы до фильтрации."""
     n = len(df)
 
     train_end = int(n * cfg.train_frac)
@@ -37,47 +54,26 @@ def chronological_split(
             "проверьте train_frac и val_frac"
         )
 
-    # 2. Сначала разделяем данные по времени
-    train_df = df.iloc[:train_end].copy()
-    val_df = df.iloc[train_end:val_end].copy()
-    test_df = df.iloc[val_end:].copy()
+    all_hours = (
+        df.iloc[:train_end].copy(),
+        df.iloc[train_end:val_end].copy(),
+        df.iloc[val_end:].copy(),
+    )
+    if cfg.keep_non_functioning:
+        return all_hours, all_hours
 
-    # 3. Исключаем нерабочие часы из всех выборок
-    if not cfg.keep_non_functioning:
+    def filter_working_hours(frame: pd.DataFrame, name: str) -> pd.DataFrame:
+        working = frame.loc[working_hours_mask(frame)]
+        if working.empty:
+            raise ValueError(f"Выборка {name} оказалась пустой после фильтрации")
+        return working.copy()
 
-        if "functioning_day" not in df.columns:
-            raise ValueError(
-                "В датасете отсутствует колонка functioning_day"
-            )
-
-        def filter_working_hours(data: pd.DataFrame) -> pd.DataFrame:
-            status = (
-                data["functioning_day"]
-                .astype("string")
-                .str.strip()
-                .str.lower()
-            )
-
-            return data.loc[
-                status.eq("yes").fillna(False)
-            ].copy()
-
-        train_df = filter_working_hours(train_df)
-        val_df = filter_working_hours(val_df)
-        test_df = filter_working_hours(test_df)
-
-    # 4. Проверяем, что выборки не пустые
-    for name, part in [
-        ("Train", train_df),
-        ("Validation", val_df),
-        ("Test", test_df),
-    ]:
-        if part.empty:
-            raise ValueError(
-                f"Выборка {name} оказалась пустой после фильтрации"
-            )
-
-    return train_df, val_df, test_df
+    working_hours = (
+        filter_working_hours(all_hours[0], "Train"),
+        filter_working_hours(all_hours[1], "Validation"),
+        filter_working_hours(all_hours[2], "Test"),
+    )
+    return working_hours, all_hours
 
 
 
@@ -109,15 +105,18 @@ def cross_validate(
     return np.asarray(scores)
 
 
+def clip_predictions(y_pred, clip_negative: bool) -> np.ndarray:
+    predictions = np.asarray(y_pred)
+    return np.maximum(predictions, 0) if clip_negative else predictions
+
+
 def regression_metrics(
     y_true,
     y_pred,
     clip_negative: bool = True,
 ) -> dict[str, float]:
     """Основная (RMSE) и вспомогательные (MAE, R²) метрики."""
-    y_pred = np.asarray(y_pred)
-    if clip_negative:
-        y_pred = np.maximum(y_pred, 0)
+    y_pred = clip_predictions(y_pred, clip_negative)
     return {
         "RMSE": float(np.sqrt(mean_squared_error(y_true, y_pred))),
         "MAE": float(mean_absolute_error(y_true, y_pred)),
