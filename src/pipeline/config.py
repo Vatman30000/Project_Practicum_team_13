@@ -44,7 +44,7 @@ class TuningConfig:
     """Подбор гиперпараметров. method: "none" | "random" | "grid"."""
 
     method: str = "none"
-    param_distributions: dict = field(default_factory=dict)
+    param_distributions: dict | list[dict] = field(default_factory=dict)
     n_iter: int = 10
     scoring: str = "neg_root_mean_squared_error"
 
@@ -63,6 +63,7 @@ class PipelineConfig:
     features: FeatureConfig = field(default_factory=FeatureConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     tuning: TuningConfig = field(default_factory=TuningConfig)
+    evaluate_all_hours: bool = False
 
     @classmethod
     def from_dict(cls, data: dict) -> "PipelineConfig":

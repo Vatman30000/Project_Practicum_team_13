@@ -17,3 +17,5 @@ wheels/
 # other files
 /md/
 .ipynb_checkpoints/
+/runs/
+catboost_info/
