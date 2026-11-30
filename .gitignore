@@ -16,4 +16,3 @@ wheels/
 *.log
 # other files
 /md/
-.ipynb_checkpoints/
