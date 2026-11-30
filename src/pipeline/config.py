@@ -15,7 +15,7 @@ class SplitConfig:
 
     train_frac: float = 0.70
     val_frac: float = 0.15
-    keep_non_functioning: bool = True
+    keep_non_functioning: bool = False
     cv_splits: int = 4
     cv_gap: int = 24
 
