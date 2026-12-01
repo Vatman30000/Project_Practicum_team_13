@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import ModelConfig, PipelineConfig, config_from_file
-from .data import CAT_COLUMNS, add_time_features, feature_columns, load_dataset
+from .config import CATEGORY_LEVELS, ModelConfig, PipelineConfig, config_from_file
+from .data import add_features, feature_columns, load_dataset
 from .models import FAMILY_BY_MODEL, build_pipeline, effective_model_params
 from .tuning import RMSE_SCORING, build_search
 from .validation import (
@@ -100,10 +100,14 @@ def run(cfg: PipelineConfig) -> dict:
     cfg = deepcopy(cfg)
     keep_non_functioning = cfg.split.keep_non_functioning
     cols = feature_columns(cfg.features, keep_non_functioning=keep_non_functioning)
-    if cfg.target in cols:
-        raise ValueError(f"Целевая колонка {cfg.target!r} входит в набор признаков")
+    target_used_for_features = (
+        (cfg.features.restore_humidity and cfg.target == "dew_point_temp")
+        or (cfg.features.day_type and cfg.target == "holiday")
+    )
+    if cfg.target in cols or target_used_for_features:
+        raise ValueError(f"Целевая колонка {cfg.target!r} используется во входных признаках")
 
-    cat_cols = [col for col in CAT_COLUMNS if col in cols]
+    cat_cols = [col for col in cols if col in CATEGORY_LEVELS]
     num_cols = [c for c in cols if c not in cat_cols]
     fit_params = {"model__cat_features": cat_cols} if cfg.model.name == "catboost" else {}
     pipeline = build_pipeline(
@@ -123,7 +127,7 @@ def run(cfg: PipelineConfig) -> dict:
     df = load_dataset(cfg.data_path, cfg.dataset, target=cfg.target)
     dataset = df.attrs["dataset"]
     print(f"=== Данные ({dataset['source']}): {dataset['path']} ===")
-    df = add_time_features(df, cfg.features)
+    df = add_features(df, cfg.features)
     (train_df, val_df, test_df), (_, all_val, all_test) = split_with_all_hours(df, cfg.split)
     splits = {
         "train": _time_range(train_df),

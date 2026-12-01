@@ -14,7 +14,7 @@
 
 ### Исследовательский анализ
 
-Полный EDA выполнен в [`notebooks/eda.ipynb`](notebooks/eda.ipynb).
+Полный EDA выполнен в [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb).
 Краткие выводы:
 
 - **Качество данных.** Пропусков и дубликатов нет; почасовая сетка полная
@@ -217,10 +217,10 @@ Test-метрики близки к валидационным (RMSE 311.46 пр
 
 ## Структура проекта
 
-- `notebooks/eda.ipynb` — исследовательский анализ.
-- `notebooks/baseline.ipynb` — baseline: линейная регрессия и CatBoost.
-- `notebooks/boosting_models_comparison.ipynb` — сравнение градиентных
+- `notebooks/01_eda.ipynb` — исследовательский анализ.
+- `notebooks/02_baseline.ipynb` — baseline: линейная регрессия и CatBoost.
+- `notebooks/03_boosting.ipynb` — сравнение градиентных
   бустингов (XGBoost, CatBoost, LightGBM) на одних данных и схеме валидации;
   по validation-метрикам лидирует CatBoost.
-- `notebooks/hyperparameter-tuning_team13.ipynb` — подбор гиперпараметров.
+- `notebooks/05_hyperparameter_tuning.ipynb` — подбор гиперпараметров.
 - `src/` — вспомогательные функции для анализа распределений.
