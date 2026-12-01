@@ -24,6 +24,8 @@ BASE_NUMERIC = [
 
 CAT_COLUMNS = ["seasons", "holiday"]
 
+_ADDED_HOLIDAYS = ("2018-05-05", "2018-05-07", "2018-06-13", "2018-09-26")
+
 
 def norm_col(name: str) -> str:
     """Приводит название колонки из CSV к единому нижнему регистру."""
@@ -108,11 +110,11 @@ def add_time_features(df: pd.DataFrame, cfg: FeatureConfig) -> pd.DataFrame:
     """Добавляет временные признаки согласно FeatureConfig."""
     out = df.copy()
 
-    if cfg.day_of_week:
+    if cfg.day_of_week or cfg.day_type:
         out["day_of_week"] = out["date"].dt.day_of_week
     if cfg.month:
         out["month"] = out["date"].dt.month
-    if cfg.is_weekend:
+    if cfg.is_weekend and not cfg.day_type:
         out["is_weekend"] = (out["date"].dt.day_of_week >= 5).astype(int)
     if cfg.hour_cyclic:
         out["hour_sin"] = np.sin(2 * np.pi * out["hour"] / 24)
@@ -123,24 +125,71 @@ def add_time_features(df: pd.DataFrame, cfg: FeatureConfig) -> pd.DataFrame:
             out[f"hour_dist_to_{peak}"] = np.minimum(distance, 24 - distance)
         out["hour_dist_to_peak"] = out[["hour_dist_to_8", "hour_dist_to_18"]].min(axis=1)
 
+    if cfg.correct_holidays:
+        out.loc[out["date"].isin(pd.to_datetime(_ADDED_HOLIDAYS)), "holiday"] = "Holiday"
+    if cfg.day_type:
+        holiday = out["holiday"].eq("Holiday").to_numpy(dtype=bool, na_value=False)
+        weekend = out["day_of_week"].ge(5).to_numpy(dtype=bool, na_value=False)
+        out["day_type"] = np.select(
+            [holiday, weekend], ["holiday", "weekend"], default="weekday"
+        )
+
+    return out
+
+
+def add_features(df: pd.DataFrame, cfg: FeatureConfig) -> pd.DataFrame:
+    """Применяет построчные погодные и календарные преобразования."""
+    out = add_time_features(df, cfg)
+    if cfg.precipitation_flags:
+        out["has_rain"] = out["rainfall"].gt(0).fillna(False).astype(int)
+        out["has_snow"] = out["snowfall"].gt(0).fillna(False).astype(int)
+    if cfg.log_precipitation:
+        columns = ["rainfall", "snowfall"]
+        precipitation = out[columns]
+        if precipitation.lt(0).any().any():
+            raise ValueError("Для log1p значения осадков должны быть неотрицательными")
+        out[columns] = np.log1p(precipitation)
+    if cfg.restore_humidity:
+        zero = out["humidity"].eq(0).fillna(False)
+        if zero.any():
+            temperature, dew_point = out.loc[
+                zero, ["temperature", "dew_point_temp"]
+            ].to_numpy(dtype=float, na_value=np.nan).T
+            if (
+                not np.isfinite([temperature, dew_point]).all()
+                or (temperature == -243.5).any()
+                or (dew_point == -243.5).any()
+            ):
+                raise ValueError("Некорректная температура для восстановления влажности")
+            out["humidity"] = out["humidity"].astype(float)
+            out.loc[zero, "humidity"] = 100 * np.exp(
+                17.67 * dew_point / (243.5 + dew_point)
+                - 17.67 * temperature / (243.5 + temperature)
+            )
     return out
 
 
 def feature_columns(cfg: FeatureConfig, *, keep_non_functioning: bool = True) -> list[str]:
     """Порядок признаков, подаваемых в модель (числовые + категориальные)."""
-    num = list(BASE_NUMERIC)
-    if cfg.day_of_week:
+    num = [
+        col for col in BASE_NUMERIC if not (cfg.drop_dew_point and col == "dew_point_temp")
+    ]
+    if cfg.precipitation_flags:
+        num += ["has_rain", "has_snow"]
+    if cfg.day_of_week or cfg.day_type:
         num.append("day_of_week")
     if cfg.month:
         num.append("month")
-    if cfg.is_weekend:
+    if cfg.is_weekend and not cfg.day_type:
         num.append("is_weekend")
     if cfg.hour_cyclic:
         num += ["hour_sin", "hour_cos"]
     if cfg.hour_peak_distance:
         num += ["hour_dist_to_8", "hour_dist_to_18", "hour_dist_to_peak"]
     cat_cols = [
-        col for col in CAT_COLUMNS if keep_non_functioning or col != "functioning_day"
+        "day_type" if cfg.day_type and col == "holiday" else col
+        for col in CAT_COLUMNS
+        if keep_non_functioning or col != "functioning_day"
     ]
     return num + cat_cols
 
@@ -151,5 +200,6 @@ __all__ = [
     "norm_col",
     "load_dataset",
     "add_time_features",
+    "add_features",
     "feature_columns",
 ]

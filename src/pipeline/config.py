@@ -5,6 +5,7 @@ from dataclasses import dataclass, field, asdict
 CATEGORY_LEVELS: dict[str, list[str]] = {
     "seasons": ["Autumn", "Spring", "Summer", "Winter"],
     "holiday": ["Holiday", "No Holiday"],
+    "day_type": ["holiday", "weekend", "weekday"],
     "functioning_day": ["No", "Yes"],
 }
 
@@ -22,13 +23,19 @@ class SplitConfig:
 
 @dataclass
 class FeatureConfig:
-    """Какие временные признаки добавлять к базовым погодным."""
+    """Временные признаки и опциональные преобразования исходных колонок."""
 
     day_of_week: bool = True
     month: bool = True
     is_weekend: bool = True
     hour_cyclic: bool = True
     hour_peak_distance: bool = False
+    precipitation_flags: bool = False
+    log_precipitation: bool = False
+    drop_dew_point: bool = False
+    restore_humidity: bool = False
+    correct_holidays: bool = False
+    day_type: bool = False
 
 
 @dataclass
