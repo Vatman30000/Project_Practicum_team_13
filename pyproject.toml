@@ -19,3 +19,12 @@ dependencies = [
     "lightgbm>=4.0",
     "holidays>=0.109",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: регрессия на полном исходном датасете"]

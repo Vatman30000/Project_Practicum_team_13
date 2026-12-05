@@ -67,6 +67,22 @@
         "verbosity": -1,
         "random_state": 42
       }
+    },
+    "xgboost": {
+      "name": "xgboost",
+      "params": {
+        "n_estimators": 500,
+        "learning_rate": 0.05,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "objective": "reg:squarederror",
+        "eval_metric": "rmse",
+        "tree_method": "hist",
+        "n_jobs": -1,
+        "verbosity": 0,
+        "random_state": 42
+      }
     }
   },
   "runs": {
@@ -82,6 +98,11 @@
     },
     "lightgbm__control": {
       "model": "lightgbm",
+      "stage": "control",
+      "features": {}
+    },
+    "xgboost__control": {
+      "model": "xgboost",
       "stage": "control",
       "features": {}
     },
@@ -207,6 +228,42 @@
         "restore_humidity": true
       }
     },
+    "xgboost__precipitation_flags": {
+      "model": "xgboost",
+      "stage": "ablation",
+      "features": {
+        "precipitation_flags": true
+      }
+    },
+    "xgboost__correct_holidays": {
+      "model": "xgboost",
+      "stage": "ablation",
+      "features": {
+        "correct_holidays": true
+      }
+    },
+    "xgboost__correct_holidays_day_type": {
+      "model": "xgboost",
+      "stage": "ablation",
+      "features": {
+        "correct_holidays": true,
+        "day_type": true
+      }
+    },
+    "xgboost__hour_peak_distance": {
+      "model": "xgboost",
+      "stage": "ablation",
+      "features": {
+        "hour_peak_distance": true
+      }
+    },
+    "xgboost__restore_humidity": {
+      "model": "xgboost",
+      "stage": "ablation",
+      "features": {
+        "restore_humidity": true
+      }
+    },
     "R1": {
       "model": "ridge",
       "stage": "combination",
@@ -269,6 +326,34 @@
       "model": "lightgbm",
       "stage": "combination",
       "features": {
+        "precipitation_flags": true,
+        "correct_holidays": true,
+        "day_type": true
+      }
+    },
+    "X1": {
+      "model": "xgboost",
+      "stage": "combination",
+      "features": {
+        "precipitation_flags": true,
+        "correct_holidays": true,
+        "day_type": true
+      }
+    },
+    "X2": {
+      "model": "xgboost",
+      "stage": "combination",
+      "features": {
+        "hour_peak_distance": true,
+        "correct_holidays": true,
+        "day_type": true
+      }
+    },
+    "X3": {
+      "model": "xgboost",
+      "stage": "combination",
+      "features": {
+        "hour_peak_distance": true,
         "precipitation_flags": true,
         "correct_holidays": true,
         "day_type": true

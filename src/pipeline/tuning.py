@@ -33,6 +33,12 @@ def build_search(
     if cfg.method == "random" and (type(cfg.n_iter) is not int or cfg.n_iter < 1):
         raise ValueError("n_iter должен быть положительным целым числом")
 
+    grids = cfg.param_distributions
+    if isinstance(grids, dict):
+        grids = [grids]
+    if any("model__cat_features" in grid for grid in grids):
+        raise ValueError("Категориальные признаки задаются через cat_cols при сборке пайплайна")
+
     scorer = get_scorer(cfg.scoring)
     if model_name is not None:
         model = pipeline.named_steps["model"]
@@ -86,8 +92,7 @@ def tune(
 
     У search доступны `.best_params_`, `.best_score_`, `.best_estimator_`,
     `.cv_results_`. Для `method="none"` возвращает None (без тюнинга).
-    `fit_params` (например, `cat_features` для CatBoost) передаются в fit
-    каждой оцениваемой конфигурации.
+    Дополнительные `fit_params` передаются в fit каждой оцениваемой конфигурации.
     """
     search = build_search(pipeline, cfg, cv, random_state)
     if search is not None:

@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import CATEGORY_LEVELS, ModelConfig, PipelineConfig, config_from_file
-from .data import add_features, feature_columns, load_dataset
+from .config import ModelConfig, PipelineConfig, config_from_file
+from .data import add_features, feature_groups, load_dataset
 from .models import FAMILY_BY_MODEL, build_pipeline, effective_model_params
 from .tuning import RMSE_SCORING, build_search
 from .validation import (
@@ -99,17 +99,8 @@ def run(cfg: PipelineConfig) -> dict:
     """Выполняет прогон и возвращает метрики и сведения для его воспроизведения."""
     cfg = deepcopy(cfg)
     keep_non_functioning = cfg.split.keep_non_functioning
-    cols = feature_columns(cfg.features, keep_non_functioning=keep_non_functioning)
-    target_used_for_features = (
-        (cfg.features.restore_humidity and cfg.target == "dew_point_temp")
-        or (cfg.features.day_type and cfg.target == "holiday")
-    )
-    if cfg.target in cols or target_used_for_features:
-        raise ValueError(f"Целевая колонка {cfg.target!r} используется во входных признаках")
-
-    cat_cols = [col for col in cols if col in CATEGORY_LEVELS]
-    num_cols = [c for c in cols if c not in cat_cols]
-    fit_params = {"model__cat_features": cat_cols} if cfg.model.name == "catboost" else {}
+    num_cols, cat_cols = feature_groups(cfg.features, target=cfg.target)
+    cols = num_cols + cat_cols
     pipeline = build_pipeline(
         cfg.model.name,
         cfg.model.params,
@@ -164,14 +155,14 @@ def run(cfg: PipelineConfig) -> dict:
     X_train, y_train = train_df[cols], train_df[cfg.target]
     X_val, y_val = val_df[cols], val_df[cfg.target]
 
-    baseline_folds = cross_validate(pipeline, X_train, y_train, cv, fit_params=fit_params)
-    pipeline.fit(X_train, y_train, **fit_params)
+    baseline_folds = cross_validate(pipeline, X_train, y_train, cv)
+    pipeline.fit(X_train, y_train)
     baseline, val_predictions = _model_metrics(pipeline, X_train, y_train, X_val, y_val, baseline_folds)
     tuned = None
 
     if search is not None:
         print(f"=== Подбор гиперпараметров: {cfg.tuning.method} ===")
-        search.fit(X_train, y_train, **fit_params)
+        search.fit(X_train, y_train)
         pipeline = search.best_estimator_
         rmse_column = "score" if cfg.tuning.scoring == RMSE_SCORING else "rmse"
         best_folds = [

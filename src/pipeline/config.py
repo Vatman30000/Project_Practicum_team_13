@@ -23,7 +23,13 @@ class SplitConfig:
 
 @dataclass
 class FeatureConfig:
-    """Временные признаки и опциональные преобразования исходных колонок."""
+    """Временные признаки и опциональные преобразования исходных колонок.
+
+    day_type заменяет holiday и is_weekend во входах модели, оставляя
+    day_of_week даже при day_of_week=False. correct_holidays выполняется
+    до расчёта day_type. Флаги осадков вычисляются до log1p, а исключение
+    точки росы из модели не исключает её из расчёта влажности.
+    """
 
     day_of_week: bool = True
     month: bool = True
