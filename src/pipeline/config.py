@@ -29,6 +29,8 @@ class FeatureConfig:
     day_of_week даже при day_of_week=False. correct_holidays выполняется
     до расчёта day_type. Флаги осадков вычисляются до log1p, а исключение
     точки росы из модели не исключает её из расчёта влажности.
+    month_cyclic независим от month. apparent_temperature_wind управляет
+    ветровым членом при включённом apparent_temperature.
     """
 
     day_of_week: bool = True
@@ -42,6 +44,25 @@ class FeatureConfig:
     restore_humidity: bool = False
     correct_holidays: bool = False
     day_type: bool = False
+    month_cyclic: bool = False
+    dew_point_deficit: bool = False
+    vapor_pressure_deficit: bool = False
+    apparent_temperature: bool = False
+    apparent_temperature_wind: bool = True
+    wind_chill_deficit: bool = False
+    heat_index_excess: bool = False
+    temperature_solar: bool = False
+    include_seasons: bool = True
+    season_warmth: bool = False
+    transition_season: bool = False
+    season_similarity: bool = False
+    daylight_hours: bool = False
+    season_progress: bool = False
+    solar_elevation: bool = False
+    is_daylight: bool = False
+    hours_since_sunrise: bool = False
+    hours_to_sunset: bool = False
+    daylight_change: bool = False
 
 
 @dataclass

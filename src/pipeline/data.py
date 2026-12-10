@@ -8,7 +8,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .astronomy import ASTRONOMICAL_COLUMNS, astronomy_features
 from .config import CATEGORY_LEVELS, FeatureConfig
+from .seasonality import add_seasonality, seasonality_columns
+from .weather import WEATHER_FEATURES
 
 BASE_NUMERIC = [
     "hour",
@@ -138,6 +141,10 @@ def add_time_features(df: pd.DataFrame, cfg: FeatureConfig) -> pd.DataFrame:
         out["day_of_week"] = out["date"].dt.day_of_week
     if cfg.month:
         out["month"] = out["date"].dt.month
+    if cfg.month_cyclic:
+        angle = 2 * np.pi * (out["date"].dt.month - 1) / 12
+        out["month_sin"] = np.sin(angle)
+        out["month_cos"] = np.cos(angle)
     if cfg.is_weekend and not cfg.day_type:
         out["is_weekend"] = (out["date"].dt.day_of_week >= 5).astype(int)
     if cfg.hour_cyclic:
@@ -170,6 +177,14 @@ def add_features(df: pd.DataFrame, cfg: FeatureConfig) -> pd.DataFrame:
     _validate_values(df, BASE_NUMERIC, cat_cols)
     _validate_hours(df["hour"])
     out = add_time_features(df, cfg)
+    astronomical = [column for column in ASTRONOMICAL_COLUMNS if getattr(cfg, column)]
+    if astronomical:
+        out[astronomical] = astronomy_features(out["date"], out["hour"])[astronomical]
+    for column, values in add_seasonality(out, cfg).items():
+        out[column] = values
+    for column, transform in WEATHER_FEATURES.items():
+        if getattr(cfg, column):
+            out[column] = transform(out, cfg)
     if cfg.precipitation_flags:
         out["has_rain"] = out["rainfall"].gt(0).fillna(False).astype(int)
         out["has_snow"] = out["snowfall"].gt(0).fillna(False).astype(int)
@@ -220,12 +235,20 @@ def feature_groups(
         num += ["hour_sin", "hour_cos"]
     if cfg.hour_peak_distance:
         num += ["hour_dist_to_8", "hour_dist_to_18", "hour_dist_to_peak"]
+    if cfg.month_cyclic:
+        num += ["month_sin", "month_cos"]
+    num += [column for column in WEATHER_FEATURES if getattr(cfg, column)]
+    num += seasonality_columns(cfg)
+    num += [column for column in ASTRONOMICAL_COLUMNS if getattr(cfg, column)]
     cat_cols = ["day_type" if cfg.day_type and col == "holiday" else col for col in CAT_COLUMNS]
+    if not cfg.include_seasons:
+        cat_cols.remove("seasons")
 
     required = set(num + cat_cols) | {"date", "timestamp", "functioning_day"}
     if cfg.day_type:
         required.add("holiday")
-    if cfg.restore_humidity:
+    if any((cfg.restore_humidity, cfg.dew_point_deficit, cfg.vapor_pressure_deficit,
+            cfg.apparent_temperature, cfg.heat_index_excess)):
         required.add("dew_point_temp")
     if target in required:
         raise ValueError(f"Целевая колонка {target!r} используется во входных признаках или разбиении")

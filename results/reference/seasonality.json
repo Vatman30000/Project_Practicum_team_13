@@ -1,0 +1,4957 @@
+{
+  "dataset_sha256": "373339b71a8935d69e9af0abf26a70744632119862eeb3919efb389a7b749c60",
+  "splits": {
+    "train": {
+      "rows": 6084,
+      "start": "2017-12-01T00:00:00",
+      "end": "2018-08-13T11:00:00"
+    },
+    "validation": {
+      "rows": 1163,
+      "start": "2018-08-13T12:00:00",
+      "end": "2018-10-07T05:00:00"
+    }
+  },
+  "split_config": {
+    "train_frac": 0.7,
+    "val_frac": 0.15,
+    "keep_non_functioning": false,
+    "cv_splits": 4,
+    "cv_gap": 24
+  },
+  "cv_folds": [
+    {
+      "fold": 1,
+      "train": {
+        "rows": 1196,
+        "start": "2017-12-01T00:00:00",
+        "end": "2018-01-19T19:00:00"
+      },
+      "validation": {
+        "rows": 1216,
+        "start": "2018-01-20T20:00:00",
+        "end": "2018-03-12T11:00:00"
+      },
+      "gap_rows": 24,
+      "gap_hours": 24.0
+    },
+    {
+      "fold": 2,
+      "train": {
+        "rows": 2412,
+        "start": "2017-12-01T00:00:00",
+        "end": "2018-03-11T11:00:00"
+      },
+      "validation": {
+        "rows": 1216,
+        "start": "2018-03-12T12:00:00",
+        "end": "2018-05-03T03:00:00"
+      },
+      "gap_rows": 24,
+      "gap_hours": 24.0
+    },
+    {
+      "fold": 3,
+      "train": {
+        "rows": 3628,
+        "start": "2017-12-01T00:00:00",
+        "end": "2018-05-02T03:00:00"
+      },
+      "validation": {
+        "rows": 1216,
+        "start": "2018-05-03T04:00:00",
+        "end": "2018-06-23T19:00:00"
+      },
+      "gap_rows": 24,
+      "gap_hours": 24.0
+    },
+    {
+      "fold": 4,
+      "train": {
+        "rows": 4844,
+        "start": "2017-12-01T00:00:00",
+        "end": "2018-06-22T19:00:00"
+      },
+      "validation": {
+        "rows": 1216,
+        "start": "2018-06-23T20:00:00",
+        "end": "2018-08-13T11:00:00"
+      },
+      "gap_rows": 24,
+      "gap_hours": 24.0
+    }
+  ],
+  "latitude": 37.5714,
+  "warmth": {
+    "Winter": -1,
+    "Spring": 0,
+    "Summer": 1,
+    "Autumn": 0
+  },
+  "diagnostics": {
+    "by_split": {
+      "train": {
+        "season_counts": {
+          "Winter": 2160,
+          "Spring": 2160,
+          "Summer": 1764
+        },
+        "distribution": {
+          "season_warmth": {
+            "mean": -0.0650887573964497,
+            "min": -1.0,
+            "5%": -1.0,
+            "50%": 0.0,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "transition_season": {
+            "mean": 0.35502958579881655,
+            "min": 0.0,
+            "5%": 0.0,
+            "50%": 0.0,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "similarity_winter": {
+            "mean": 0.5325443786982249,
+            "min": 0.0,
+            "5%": 0.0,
+            "50%": 0.5,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "similarity_spring": {
+            "mean": 0.6775147928994083,
+            "min": 0.5,
+            "5%": 0.5,
+            "50%": 0.5,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "similarity_summer": {
+            "mean": 0.46745562130177515,
+            "min": 0.0,
+            "5%": 0.0,
+            "50%": 0.5,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "similarity_autumn": {
+            "mean": 0.6775147928994083,
+            "min": 0.5,
+            "5%": 0.5,
+            "50%": 0.5,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "daylight_hours": {
+            "mean": 12.252013060928368,
+            "min": 9.402991799596805,
+            "5%": 9.421775246976862,
+            "50%": 12.626963239967978,
+            "95%": 14.58098539515619,
+            "max": 14.597119154335427
+          },
+          "season_progress": {
+            "mean": 0.4696664282463099,
+            "min": 0.0,
+            "5%": 0.04395604395604396,
+            "50%": 0.46153846153846156,
+            "95%": 0.9340659340659341,
+            "max": 1.0
+          }
+        }
+      },
+      "validation": {
+        "season_counts": {
+          "Autumn": 719,
+          "Summer": 444
+        },
+        "distribution": {
+          "season_warmth": {
+            "mean": 0.3817712811693895,
+            "min": 0.0,
+            "5%": 0.0,
+            "50%": 0.0,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "transition_season": {
+            "mean": 0.6182287188306105,
+            "min": 0.0,
+            "5%": 0.0,
+            "50%": 1.0,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "similarity_winter": {
+            "mean": 0.30911435941530524,
+            "min": 0.0,
+            "5%": 0.0,
+            "50%": 0.5,
+            "95%": 0.5,
+            "max": 0.5
+          },
+          "similarity_spring": {
+            "mean": 0.8091143594153053,
+            "min": 0.5,
+            "5%": 0.5,
+            "50%": 1.0,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "similarity_summer": {
+            "mean": 0.6908856405846947,
+            "min": 0.5,
+            "5%": 0.5,
+            "50%": 0.5,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "similarity_autumn": {
+            "mean": 0.8091143594153053,
+            "min": 0.5,
+            "5%": 0.5,
+            "50%": 1.0,
+            "95%": 1.0,
+            "max": 1.0
+          },
+          "daylight_hours": {
+            "mean": 12.5327034786364,
+            "min": 11.312340743045777,
+            "5%": 11.474739511061468,
+            "50%": 12.586135838650335,
+            "95%": 13.440275994921826,
+            "max": 13.51206170582477
+          },
+          "season_progress": {
+            "mean": 0.45367082520994817,
+            "min": 0.0,
+            "5%": 0.022222222222222223,
+            "50%": 0.28888888888888886,
+            "95%": 0.978021978021978,
+            "max": 1.0
+          }
+        }
+      }
+    },
+    "histograms": {
+      "season_warmth": {
+        "edges": [
+          -1.0,
+          -0.9166666666666666,
+          -0.8333333333333334,
+          -0.75,
+          -0.6666666666666667,
+          -0.5833333333333334,
+          -0.5,
+          -0.41666666666666674,
+          -0.33333333333333337,
+          -0.25,
+          -0.16666666666666674,
+          -0.08333333333333337,
+          0.0,
+          0.08333333333333326,
+          0.16666666666666652,
+          0.25,
+          0.33333333333333326,
+          0.4166666666666665,
+          0.5,
+          0.5833333333333333,
+          0.6666666666666665,
+          0.75,
+          0.8333333333333333,
+          0.9166666666666665,
+          1.0
+        ],
+        "train": [
+          2160,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2160,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1764
+        ],
+        "validation": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          719,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          444
+        ]
+      },
+      "transition_season": {
+        "edges": [
+          0.0,
+          0.041666666666666664,
+          0.08333333333333333,
+          0.125,
+          0.16666666666666666,
+          0.20833333333333331,
+          0.25,
+          0.29166666666666663,
+          0.3333333333333333,
+          0.375,
+          0.41666666666666663,
+          0.4583333333333333,
+          0.5,
+          0.5416666666666666,
+          0.5833333333333333,
+          0.625,
+          0.6666666666666666,
+          0.7083333333333333,
+          0.75,
+          0.7916666666666666,
+          0.8333333333333333,
+          0.875,
+          0.9166666666666666,
+          0.9583333333333333,
+          1.0
+        ],
+        "train": [
+          3924,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2160
+        ],
+        "validation": [
+          444,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          719
+        ]
+      },
+      "similarity_winter": {
+        "edges": [
+          0.0,
+          0.041666666666666664,
+          0.08333333333333333,
+          0.125,
+          0.16666666666666666,
+          0.20833333333333331,
+          0.25,
+          0.29166666666666663,
+          0.3333333333333333,
+          0.375,
+          0.41666666666666663,
+          0.4583333333333333,
+          0.5,
+          0.5416666666666666,
+          0.5833333333333333,
+          0.625,
+          0.6666666666666666,
+          0.7083333333333333,
+          0.75,
+          0.7916666666666666,
+          0.8333333333333333,
+          0.875,
+          0.9166666666666666,
+          0.9583333333333333,
+          1.0
+        ],
+        "train": [
+          1764,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2160,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2160
+        ],
+        "validation": [
+          444,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          719,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "similarity_spring": {
+        "edges": [
+          0.5,
+          0.5208333333333334,
+          0.5416666666666666,
+          0.5625,
+          0.5833333333333334,
+          0.6041666666666666,
+          0.625,
+          0.6458333333333333,
+          0.6666666666666666,
+          0.6875,
+          0.7083333333333333,
+          0.7291666666666666,
+          0.75,
+          0.7708333333333333,
+          0.7916666666666666,
+          0.8125,
+          0.8333333333333333,
+          0.8541666666666666,
+          0.875,
+          0.8958333333333333,
+          0.9166666666666666,
+          0.9375,
+          0.9583333333333333,
+          0.9791666666666666,
+          1.0
+        ],
+        "train": [
+          3924,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2160
+        ],
+        "validation": [
+          444,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          719
+        ]
+      },
+      "similarity_summer": {
+        "edges": [
+          0.0,
+          0.041666666666666664,
+          0.08333333333333333,
+          0.125,
+          0.16666666666666666,
+          0.20833333333333331,
+          0.25,
+          0.29166666666666663,
+          0.3333333333333333,
+          0.375,
+          0.41666666666666663,
+          0.4583333333333333,
+          0.5,
+          0.5416666666666666,
+          0.5833333333333333,
+          0.625,
+          0.6666666666666666,
+          0.7083333333333333,
+          0.75,
+          0.7916666666666666,
+          0.8333333333333333,
+          0.875,
+          0.9166666666666666,
+          0.9583333333333333,
+          1.0
+        ],
+        "train": [
+          2160,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2160,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1764
+        ],
+        "validation": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          719,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          444
+        ]
+      },
+      "similarity_autumn": {
+        "edges": [
+          0.5,
+          0.5208333333333334,
+          0.5416666666666666,
+          0.5625,
+          0.5833333333333334,
+          0.6041666666666666,
+          0.625,
+          0.6458333333333333,
+          0.6666666666666666,
+          0.6875,
+          0.7083333333333333,
+          0.7291666666666666,
+          0.75,
+          0.7708333333333333,
+          0.7916666666666666,
+          0.8125,
+          0.8333333333333333,
+          0.8541666666666666,
+          0.875,
+          0.8958333333333333,
+          0.9166666666666666,
+          0.9375,
+          0.9583333333333333,
+          0.9791666666666666,
+          1.0
+        ],
+        "train": [
+          3924,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2160
+        ],
+        "validation": [
+          444,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          719
+        ]
+      },
+      "daylight_hours": {
+        "edges": [
+          9.402991799596805,
+          9.619413772710914,
+          9.835835745825023,
+          10.052257718939133,
+          10.268679692053242,
+          10.48510166516735,
+          10.701523638281461,
+          10.91794561139557,
+          11.134367584509679,
+          11.350789557623788,
+          11.567211530737897,
+          11.783633503852007,
+          12.000055476966116,
+          12.216477450080225,
+          12.432899423194335,
+          12.649321396308444,
+          12.865743369422553,
+          13.082165342536662,
+          13.29858731565077,
+          13.515009288764881,
+          13.73143126187899,
+          13.947853234993099,
+          14.16427520810721,
+          14.380697181221318,
+          14.597119154335427
+        ],
+        "train": [
+          1008,
+          240,
+          192,
+          168,
+          144,
+          144,
+          144,
+          120,
+          120,
+          144,
+          120,
+          120,
+          120,
+          144,
+          120,
+          96,
+          144,
+          144,
+          156,
+          288,
+          312,
+          384,
+          432,
+          1080
+        ],
+        "validation": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          89,
+          72,
+          120,
+          72,
+          144,
+          120,
+          120,
+          144,
+          144,
+          132,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "season_progress": {
+        "edges": [
+          0.0,
+          0.041666666666666664,
+          0.08333333333333333,
+          0.125,
+          0.16666666666666666,
+          0.20833333333333331,
+          0.25,
+          0.29166666666666663,
+          0.3333333333333333,
+          0.375,
+          0.41666666666666663,
+          0.4583333333333333,
+          0.5,
+          0.5416666666666666,
+          0.5833333333333333,
+          0.625,
+          0.6666666666666666,
+          0.7083333333333333,
+          0.75,
+          0.7916666666666666,
+          0.8333333333333333,
+          0.875,
+          0.9166666666666666,
+          0.9583333333333333,
+          1.0
+        ],
+        "train": [
+          288,
+          288,
+          288,
+          264,
+          240,
+          288,
+          264,
+          288,
+          288,
+          240,
+          240,
+          288,
+          288,
+          264,
+          240,
+          288,
+          288,
+          264,
+          264,
+          180,
+          168,
+          192,
+          192,
+          192
+        ],
+        "validation": [
+          96,
+          96,
+          96,
+          72,
+          48,
+          96,
+          96,
+          24,
+          48,
+          47,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          96,
+          96,
+          96,
+          96
+        ]
+      }
+    },
+    "example_year": 2020,
+    "calendar": [
+      {
+        "month": 1,
+        "season": "Winter",
+        "season_warmth": -1,
+        "transition_season": 0,
+        "similarity_winter": 1.0,
+        "similarity_spring": 0.5,
+        "similarity_summer": 0.0,
+        "similarity_autumn": 0.5,
+        "daylight_hours": 9.683708267301398,
+        "season_progress": 0.5
+      },
+      {
+        "month": 2,
+        "season": "Winter",
+        "season_warmth": -1,
+        "transition_season": 0,
+        "similarity_winter": 1.0,
+        "similarity_spring": 0.5,
+        "similarity_summer": 0.0,
+        "similarity_autumn": 0.5,
+        "daylight_hours": 10.61439604944948,
+        "season_progress": 0.8444444444444444
+      },
+      {
+        "month": 3,
+        "season": "Spring",
+        "season_warmth": 0,
+        "transition_season": 1,
+        "similarity_winter": 0.5,
+        "similarity_spring": 1.0,
+        "similarity_summer": 0.5,
+        "similarity_autumn": 1.0,
+        "daylight_hours": 11.762408503761147,
+        "season_progress": 0.15384615384615385
+      },
+      {
+        "month": 4,
+        "season": "Spring",
+        "season_warmth": 0,
+        "transition_season": 1,
+        "similarity_winter": 0.5,
+        "similarity_spring": 1.0,
+        "similarity_summer": 0.5,
+        "similarity_autumn": 1.0,
+        "daylight_hours": 13.025524002556018,
+        "season_progress": 0.4945054945054945
+      },
+      {
+        "month": 5,
+        "season": "Spring",
+        "season_warmth": 0,
+        "transition_season": 1,
+        "similarity_winter": 0.5,
+        "similarity_spring": 1.0,
+        "similarity_summer": 0.5,
+        "similarity_autumn": 1.0,
+        "daylight_hours": 14.057254211457222,
+        "season_progress": 0.8241758241758241
+      },
+      {
+        "month": 6,
+        "season": "Summer",
+        "season_warmth": 1,
+        "transition_season": 0,
+        "similarity_winter": 0.0,
+        "similarity_spring": 0.5,
+        "similarity_summer": 1.0,
+        "similarity_autumn": 0.5,
+        "daylight_hours": 14.585930080026047,
+        "season_progress": 0.15384615384615385
+      },
+      {
+        "month": 7,
+        "season": "Summer",
+        "season_warmth": 1,
+        "transition_season": 0,
+        "similarity_winter": 0.0,
+        "similarity_spring": 0.5,
+        "similarity_summer": 1.0,
+        "similarity_autumn": 0.5,
+        "daylight_hours": 14.326804748367977,
+        "season_progress": 0.4835164835164835
+      },
+      {
+        "month": 8,
+        "season": "Summer",
+        "season_warmth": 1,
+        "transition_season": 0,
+        "similarity_winter": 0.0,
+        "similarity_spring": 0.5,
+        "similarity_summer": 1.0,
+        "similarity_autumn": 0.5,
+        "daylight_hours": 13.403904348205762,
+        "season_progress": 0.8241758241758241
+      },
+      {
+        "month": 9,
+        "season": "Autumn",
+        "season_warmth": 0,
+        "transition_season": 1,
+        "similarity_winter": 0.5,
+        "similarity_spring": 1.0,
+        "similarity_summer": 0.5,
+        "similarity_autumn": 1.0,
+        "daylight_hours": 12.175655510391715,
+        "season_progress": 0.15555555555555556
+      },
+      {
+        "month": 10,
+        "season": "Autumn",
+        "season_warmth": 0,
+        "transition_season": 1,
+        "similarity_winter": 0.5,
+        "similarity_spring": 1.0,
+        "similarity_summer": 0.5,
+        "similarity_autumn": 1.0,
+        "daylight_hours": 10.954992603176725,
+        "season_progress": 0.4888888888888889
+      },
+      {
+        "month": 11,
+        "season": "Autumn",
+        "season_warmth": 0,
+        "transition_season": 1,
+        "similarity_winter": 0.5,
+        "similarity_spring": 1.0,
+        "similarity_summer": 0.5,
+        "similarity_autumn": 1.0,
+        "daylight_hours": 9.901524485379328,
+        "season_progress": 0.8333333333333334
+      },
+      {
+        "month": 12,
+        "season": "Winter",
+        "season_warmth": -1,
+        "transition_season": 0,
+        "similarity_winter": 1.0,
+        "similarity_spring": 0.5,
+        "similarity_summer": 0.0,
+        "similarity_autumn": 0.5,
+        "daylight_hours": 9.411945524050424,
+        "season_progress": 0.15730337078651685
+      }
+    ],
+    "cv_seasons": [
+      {
+        "fit": {
+          "Winter": 1196
+        },
+        "score": {
+          "Winter": 940,
+          "Spring": 276
+        }
+      },
+      {
+        "fit": {
+          "Winter": 2160,
+          "Spring": 252
+        },
+        "score": {
+          "Spring": 1216
+        }
+      },
+      {
+        "fit": {
+          "Winter": 2160,
+          "Spring": 1468
+        },
+        "score": {
+          "Spring": 668,
+          "Summer": 548
+        }
+      },
+      {
+        "fit": {
+          "Winter": 2160,
+          "Spring": 2160,
+          "Summer": 524
+        },
+        "score": {
+          "Summer": 1216
+        }
+      }
+    ]
+  },
+  "models": {
+    "ridge": {
+      "reference_run": "R3",
+      "runs": {
+        "control": {
+          "flags": {},
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.30238699167901,
+            454.7758749544418,
+            622.8316036281947,
+            712.5136094063358
+          ],
+          "cv_mean": 482.85586874516287,
+          "validation": {
+            "RMSE": 461.72223149641957,
+            "MAE": 363.9916596791557,
+            "R2": 0.54122331549731
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 477.3743809276375
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 435.18329724305624
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 434.3831403336907,
+            "MAE": 322.1630899595571,
+            "R2": 0.6308884337069987
+          }
+        },
+        "drop_season": {
+          "flags": {
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.30238699167873,
+            468.36431920994653,
+            601.1647233772086,
+            689.4075031166635
+          ],
+          "cv_mean": 475.05973317387435,
+          "validation": {
+            "RMSE": 454.34511501029584,
+            "MAE": 361.24897474444856,
+            "R2": 0.5557663090174101
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 456.42867030496427
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 450.95065276514526
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 427.4428311883757,
+            "MAE": 319.7355841916238,
+            "R2": 0.6425890874196257
+          }
+        },
+        "drop_month": {
+          "flags": {
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            142.54724285287554,
+            461.86640853064506,
+            624.4769428539688,
+            709.188772910794
+          ],
+          "cv_mean": 484.51984178707085,
+          "validation": {
+            "RMSE": 465.4780855437957,
+            "MAE": 365.92758546726174,
+            "R2": 0.5337291712986504
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 484.08307465969705
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 433.66016374936174
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 437.9166060506147,
+            "MAE": 323.87654634583356,
+            "R2": 0.6248589745024811
+          }
+        },
+        "drop_both": {
+          "flags": {
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "holiday"
+          ],
+          "cv_rmse": [
+            142.54724285287543,
+            472.5938672659577,
+            605.9323473416152,
+            675.9787014096086
+          ],
+          "cv_mean": 474.2630397175143,
+          "validation": {
+            "RMSE": 454.4198383363704,
+            "MAE": 361.24292945422053,
+            "R2": 0.5556201762760006
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 456.63279443620485
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 450.813206706714
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 427.5131300625088,
+            "MAE": 319.7302336036975,
+            "R2": 0.6424715154354983
+          }
+        },
+        "warmth_add": {
+          "flags": {
+            "season_warmth": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.30238699167901,
+            454.74255495020014,
+            601.9452521729032,
+            712.5229218254912
+          ],
+          "cv_mean": 477.6282789850684,
+          "validation": {
+            "RMSE": 461.78249350196756,
+            "MAE": 364.0382700650275,
+            "R2": 0.541103552551574
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 477.4711760216923
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 435.1788216396122
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 434.43983415830445,
+            "MAE": 322.2043440529886,
+            "R2": 0.6307920777020454
+          }
+        },
+        "warmth_replace": {
+          "flags": {
+            "season_warmth": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.3023869916788,
+            454.74372436105637,
+            594.0542447068681,
+            689.1761175502008
+          ],
+          "cv_mean": 469.819118402451,
+          "validation": {
+            "RMSE": 472.40893427053317,
+            "MAE": 374.3503046087209,
+            "R2": 0.5197404920566395
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 485.7195374456443
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 450.0199438002342
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 444.4370714510799,
+            "MAE": 331.3313578842788,
+            "R2": 0.6136042977069807
+          }
+        },
+        "transition_add": {
+          "flags": {
+            "transition_season": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "transition_season",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.30238699167901,
+            454.74255495020014,
+            631.1114240158912,
+            712.528050097648
+          ],
+          "cv_mean": 484.92110401385463,
+          "validation": {
+            "RMSE": 447.78800633541215,
+            "MAE": 355.41413546825885,
+            "R2": 0.5684961440670291
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 455.40106455690346
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 435.17727958064893
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 421.27397627213287,
+            "MAE": 314.5712629753311,
+            "R2": 0.6528309534789478
+          }
+        },
+        "transition_replace": {
+          "flags": {
+            "transition_season": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "transition_season",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.3023869916788,
+            454.74372436105637,
+            635.2913838925273,
+            710.3485631365057
+          ],
+          "cv_mean": 485.421514595442,
+          "validation": {
+            "RMSE": 436.752689831562,
+            "MAE": 350.76669111413486,
+            "R2": 0.5895020965696521
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 436.21159551774133
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 437.6275024843715
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 410.89207323492604,
+            "MAE": 310.45788566646803,
+            "R2": 0.6697314200711513
+          }
+        },
+        "semantic_add": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "transition_season",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.30238699167901,
+            454.7396967709808,
+            613.8306694962612,
+            712.5373676896338
+          ],
+          "cv_mean": 480.6025302371387,
+          "validation": {
+            "RMSE": 447.8294353706539,
+            "MAE": 355.44172680470325,
+            "R2": 0.5684162954995127
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 455.46959673818526
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 435.17280221821153
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 421.3129522477341,
+            "MAE": 314.5956836178614,
+            "R2": 0.6527667108292714
+          }
+        },
+        "semantic_replace": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "transition_season",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.30238699167873,
+            454.7400142860801,
+            611.7905618981003,
+            712.5349297189019
+          ],
+          "cv_mean": 480.0919732236903,
+          "validation": {
+            "RMSE": 444.1969351158805,
+            "MAE": 353.65496434675896,
+            "R2": 0.5753893508644727
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 449.6784217293917
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 435.173972691812
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 417.89553640700757,
+            "MAE": 313.01424926581484,
+            "R2": 0.6583769248496248
+          }
+        },
+        "semantic_no_month": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true,
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "transition_season",
+            "holiday"
+          ],
+          "cv_rmse": [
+            142.54724285287546,
+            461.83816569674144,
+            615.5120983636461,
+            709.2141268596146
+          ],
+          "cv_mean": 482.2779084432194,
+          "validation": {
+            "RMSE": 447.75213864439894,
+            "MAE": 354.6755996753859,
+            "R2": 0.5685652679689788
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 456.24293496691206
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 433.6499562061789
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 421.24023234733136,
+            "MAE": 313.9175969729633,
+            "R2": 0.6528865675338438
+          }
+        },
+        "similarity_add": {
+          "flags": {
+            "season_similarity": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.30238699167901,
+            454.73807556113957,
+            612.9159391969959,
+            712.5405553337847
+          ],
+          "cv_mean": 480.3742392708998,
+          "validation": {
+            "RMSE": 446.2094218866496,
+            "MAE": 354.62282285911806,
+            "R2": 0.5715331375235172
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 452.8913901307533
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 435.1713003860827
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 419.7888615790131,
+            "MAE": 313.8708850724158,
+            "R2": 0.6552743849989281
+          }
+        },
+        "similarity_replace": {
+          "flags": {
+            "season_similarity": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "holiday"
+          ],
+          "cv_rmse": [
+            141.30238699167873,
+            454.7381585080559,
+            611.7929984227493,
+            712.5398567312828
+          ],
+          "cv_mean": 480.09335016344164,
+          "validation": {
+            "RMSE": 444.20213348826996,
+            "MAE": 353.6582123925502,
+            "R2": 0.575379412492476
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 449.6881246670866
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 435.17163502874905
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 417.9004269779378,
+            "MAE": 313.0171240582465,
+            "R2": 0.6583689288721087
+          }
+        },
+        "similarity_no_month": {
+          "flags": {
+            "season_similarity": true,
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "holiday"
+          ],
+          "cv_rmse": [
+            142.54724285287546,
+            461.83670412157704,
+            615.5142010964399,
+            709.2204447055058
+          ],
+          "cv_mean": 482.2796481940996,
+          "validation": {
+            "RMSE": 447.75906520756337,
+            "MAE": 354.68000854406966,
+            "R2": 0.5685519195881259
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 456.2554213951863
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 433.6474156927259
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 421.2467487809224,
+            "MAE": 313.9214991908318,
+            "R2": 0.6528758280130038
+          }
+        },
+        "daylight_add": {
+          "flags": {
+            "daylight_hours": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "daylight_hours",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            186.62538518517977,
+            456.90848515665374,
+            588.238229239711,
+            653.7047223640392
+          ],
+          "cv_mean": 471.3692054863959,
+          "validation": {
+            "RMSE": 490.54478542764343,
+            "MAE": 372.2558488504405,
+            "R2": 0.48215821199503506
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 538.1311128325611
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 401.7021102128719
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 461.49907852125716,
+            "MAE": 329.4775892032437,
+            "R2": 0.5833672461588222
+          }
+        },
+        "daylight_replace": {
+          "flags": {
+            "daylight_hours": true,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "daylight_hours",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            206.13002060556911,
+            479.35366786232396,
+            607.3467504434815,
+            664.0036174274422
+          ],
+          "cv_mean": 489.20851408470423,
+          "validation": {
+            "RMSE": 500.0659612926186,
+            "MAE": 379.4561706351024,
+            "R2": 0.4618611401563827
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 551.8001485675421
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 402.4227042247974
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 470.4564948849727,
+            "MAE": 335.8504767493334,
+            "R2": 0.567037113807725
+          }
+        },
+        "progress_add": {
+          "flags": {
+            "season_progress": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_progress",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            162.98325988144478,
+            462.63459355990847,
+            629.3602910230877,
+            751.5164478246405
+          ],
+          "cv_mean": 501.6236480722704,
+          "validation": {
+            "RMSE": 446.4216216510196,
+            "MAE": 350.83998446494553,
+            "R2": 0.5711255164293333
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 459.6018208779647
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 424.21038700693805
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 419.98849675734607,
+            "MAE": 310.522756417604,
+            "R2": 0.6549464309733408
+          }
+        },
+        "progress_replace": {
+          "flags": {
+            "season_progress": true,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_progress",
+            "seasons",
+            "holiday"
+          ],
+          "cv_rmse": [
+            151.56137184183444,
+            471.1542736064566,
+            621.6936804931972,
+            719.2166473369363
+          ],
+          "cv_mean": 490.90649331960617,
+          "validation": {
+            "RMSE": 445.0676726408329,
+            "MAE": 349.4231610609153,
+            "R2": 0.5737230322891145
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 458.43454098014115
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 422.52587759368987
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 418.7147165865484,
+            "MAE": 309.2687490972941,
+            "R2": 0.6570362781252597
+          }
+        }
+      }
+    },
+    "catboost": {
+      "reference_run": "C3",
+      "runs": {
+        "control": {
+          "flags": {},
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            415.733699426768,
+            465.76715528623157,
+            355.0753983108142
+          ],
+          "cv_mean": 340.0395973955268,
+          "validation": {
+            "RMSE": 240.75995053947145,
+            "MAE": 172.16318866545893,
+            "R2": 0.8752592768257879
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 245.23320463469517
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 233.33429225971955
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 226.50428384826574,
+            "MAE": 152.37883441242673,
+            "R2": 0.8996390939934849
+          }
+        },
+        "drop_season": {
+          "flags": {
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            415.0296551673016,
+            410.2043114794431,
+            347.56755399247487
+          ],
+          "cv_mean": 324.0959142993783,
+          "validation": {
+            "RMSE": 226.7029946684752,
+            "MAE": 157.8396748933338,
+            "R2": 0.8894002155073392
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 225.96997297750409
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 227.88502689990196
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 213.2796560997038,
+            "MAE": 139.70132564760064,
+            "R2": 0.911016272045283
+          }
+        },
+        "drop_month": {
+          "flags": {
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            121.64699779305066,
+            424.25297142761536,
+            501.61300055286347,
+            359.0043822221538
+          ],
+          "cv_mean": 351.62933799892085,
+          "validation": {
+            "RMSE": 243.87114324795695,
+            "MAE": 171.7383471301785,
+            "R2": 0.8720145513857729
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 235.60670768241434
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 256.69061129323745
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 229.4312593471825,
+            "MAE": 152.00281408858268,
+            "R2": 0.897028530445224
+          }
+        },
+        "drop_both": {
+          "flags": {
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "day_type"
+          ],
+          "cv_rmse": [
+            121.64699779305066,
+            426.36748291363193,
+            419.8437138281103,
+            378.72680733774195
+          ],
+          "cv_mean": 336.6462504681337,
+          "validation": {
+            "RMSE": 237.24075655398454,
+            "MAE": 164.79612247490874,
+            "R2": 0.8788793013476284
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 227.96061118709636
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 251.5436639756181
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 223.19346528554482,
+            "MAE": 145.85836410830962,
+            "R2": 0.9025516066960955
+          }
+        },
+        "warmth_add": {
+          "flags": {
+            "season_warmth": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            408.19317840263034,
+            428.09256835893075,
+            352.78074107319526
+          ],
+          "cv_mean": 328.16215609826247,
+          "validation": {
+            "RMSE": 255.5938389423913,
+            "MAE": 185.8157049710721,
+            "R2": 0.8594145003839985
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 268.77339451428617
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 232.6733049928051
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 240.45984108218198,
+            "MAE": 164.462454247608,
+            "R2": 0.886891082929385
+          }
+        },
+        "warmth_replace": {
+          "flags": {
+            "season_warmth": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            417.5675793932711,
+            405.690022027199,
+            349.80224379182823
+          ],
+          "cv_mean": 324.16049544264797,
+          "validation": {
+            "RMSE": 240.9670061034761,
+            "MAE": 174.54968898740145,
+            "R2": 0.8750446284426738
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 244.71891354957174
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 234.7641463989845
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 226.69907942010641,
+            "MAE": 154.49108698047786,
+            "R2": 0.8994663973339339
+          }
+        },
+        "transition_add": {
+          "flags": {
+            "transition_season": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "transition_season",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            408.19317840263034,
+            511.88434790335754,
+            351.96367013171084
+          ],
+          "cv_mean": 348.9058332489981,
+          "validation": {
+            "RMSE": 246.533494876947,
+            "MAE": 176.33140060941508,
+            "R2": 0.8692048526904188
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 254.94530573046615
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 232.26645411880816
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 231.93597015031003,
+            "MAE": 156.06805091990088,
+            "R2": 0.8947679703049942
+          }
+        },
+        "transition_replace": {
+          "flags": {
+            "transition_season": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            417.5675793932711,
+            476.12680719559194,
+            338.6358530588322
+          ],
+          "cv_mean": 338.97809405149724,
+          "validation": {
+            "RMSE": 243.83223426465003,
+            "MAE": 175.4758933443964,
+            "R2": 0.8720553875942871
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 250.92181744970793
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 231.89234238573286
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 229.3946542084148,
+            "MAE": 155.31085537255174,
+            "R2": 0.8970613854646601
+          }
+        },
+        "semantic_add": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "transition_season",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            408.9866963055542,
+            480.0435201397058,
+            339.2029624460799
+          ],
+          "cv_mean": 337.9538288624084,
+          "validation": {
+            "RMSE": 242.8289555830916,
+            "MAE": 174.2610515692864,
+            "R2": 0.8731061101719364
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 247.23323719561333
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 235.52218646972904
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 228.45078078279968,
+            "MAE": 154.23561870249625,
+            "R2": 0.8979067506923982
+          }
+        },
+        "semantic_replace": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            408.19317840263034,
+            428.09256835893075,
+            350.49120508681744
+          ],
+          "cv_mean": 327.589772101668,
+          "validation": {
+            "RMSE": 247.33965895765385,
+            "MAE": 179.8858398658295,
+            "R2": 0.8683480543240102
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 255.72205771416355
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 233.12710405575916
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 232.6944003516601,
+            "MAE": 159.21402721762533,
+            "R2": 0.8940786279785307
+          }
+        },
+        "semantic_no_month": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true,
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_warmth",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            121.64699779305066,
+            423.50133371497304,
+            467.32463953178154,
+            370.61320751477996
+          ],
+          "cv_mean": 345.77154463864633,
+          "validation": {
+            "RMSE": 239.5107682142385,
+            "MAE": 171.3575594322166,
+            "R2": 0.8765503525244449
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 235.02089202602244
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 246.60822712815641
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 225.32906700950656,
+            "MAE": 151.6657850986818,
+            "R2": 0.9006778367836742
+          }
+        },
+        "similarity_add": {
+          "flags": {
+            "season_similarity": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            401.5366702217027,
+            446.087336095799,
+            344.74737313787307
+          ],
+          "cv_mean": 328.9883790034171,
+          "validation": {
+            "RMSE": 248.24363391834282,
+            "MAE": 179.59140616235183,
+            "R2": 0.8673839748761736
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 260.9131134029676
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 226.22721600065535
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 233.54484994109072,
+            "MAE": 158.9534287418685,
+            "R2": 0.8933029720068074
+          }
+        },
+        "similarity_replace": {
+          "flags": {
+            "season_similarity": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.58213655829364,
+            414.22567539403286,
+            463.34307870026595,
+            337.82532529056465
+          ],
+          "cv_mean": 334.74405398578926,
+          "validation": {
+            "RMSE": 252.97714836988794,
+            "MAE": 185.59390760795324,
+            "R2": 0.8622783071941392
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 262.07712718914314
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 237.50259134390683
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 237.9980876931763,
+            "MAE": 164.26614501373638,
+            "R2": 0.8891951760818029
+          }
+        },
+        "similarity_no_month": {
+          "flags": {
+            "season_similarity": true,
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "day_type"
+          ],
+          "cv_rmse": [
+            121.64699779305066,
+            418.06463285838794,
+            467.43382767344855,
+            342.6274359304792
+          ],
+          "cv_mean": 337.44322356384157,
+          "validation": {
+            "RMSE": 239.08946031024902,
+            "MAE": 171.7030264845587,
+            "R2": 0.8769842751294714
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 233.07251024293606
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 248.52436083089358
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 224.9327052190222,
+            "MAE": 151.97155236038185,
+            "R2": 0.9010269518494602
+          }
+        },
+        "daylight_add": {
+          "flags": {
+            "daylight_hours": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "daylight_hours",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            130.23377631048942,
+            402.15650656590674,
+            388.32468725378857,
+            336.8178212874522
+          ],
+          "cv_mean": 314.3831978544093,
+          "validation": {
+            "RMSE": 339.0489759926802,
+            "MAE": 255.09670543931279,
+            "R2": 0.7526199683605974
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 380.08830126088907
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 259.15614574859893
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 318.97350587019463,
+            "MAE": 225.78193944134003,
+            "R2": 0.800968893946709
+          }
+        },
+        "daylight_replace": {
+          "flags": {
+            "daylight_hours": true,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "daylight_hours",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.04867313531183,
+            402.05770721655267,
+            413.0400392780017,
+            335.6382931563091
+          ],
+          "cv_mean": 319.1961781965438,
+          "validation": {
+            "RMSE": 354.17751375718046,
+            "MAE": 267.67732609502747,
+            "R2": 0.7300509915619765
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 403.465715760412
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 254.89175602806765
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 333.2062659465337,
+            "MAE": 236.91684189384853,
+            "R2": 0.7828108866695966
+          }
+        },
+        "progress_add": {
+          "flags": {
+            "season_progress": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_progress",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            119.28787449203695,
+            493.79588704412953,
+            515.9732729676315,
+            336.01228883735655
+          ],
+          "cv_mean": 366.2673308352886,
+          "validation": {
+            "RMSE": 235.4028795501153,
+            "MAE": 167.3028191681662,
+            "R2": 0.8807486487771086
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 248.60573534675302
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 212.28816778852928
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 221.46441104031086,
+            "MAE": 148.07700052707557,
+            "R2": 0.9040556015174301
+          }
+        },
+        "progress_replace": {
+          "flags": {
+            "season_progress": true,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "hour_dist_to_8",
+            "hour_dist_to_18",
+            "hour_dist_to_peak",
+            "season_progress",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            118.09349680386589,
+            487.43878428958305,
+            562.79692406887,
+            335.55606391123126
+          ],
+          "cv_mean": 375.97131726838757,
+          "validation": {
+            "RMSE": 233.33637614260047,
+            "MAE": 163.49594963272193,
+            "R2": 0.8828331743070484
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 238.65527242409163
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 224.45596165381212
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 219.52026761720273,
+            "MAE": 144.70760230049893,
+            "R2": 0.9057327191856219
+          }
+        }
+      }
+    },
+    "lightgbm": {
+      "reference_run": "lightgbm__correct_holidays_day_type",
+      "runs": {
+        "control": {
+          "flags": {},
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            486.49936489749086,
+            482.1952366485535,
+            315.4673064260349
+          ],
+          "cv_mean": 352.7275131015926,
+          "validation": {
+            "RMSE": 236.37094410940065,
+            "MAE": 163.2315344955317,
+            "R2": 0.8797658198553326
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 231.6444784103198
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 243.83060421083215
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 222.37515541132643,
+            "MAE": 144.4735727688762,
+            "R2": 0.9032648605426399
+          }
+        },
+        "drop_season": {
+          "flags": {
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            491.3102316946164,
+            447.92244600901853,
+            319.6957676408454
+          ],
+          "cv_mean": 346.4191474446929,
+          "validation": {
+            "RMSE": 236.92207105891538,
+            "MAE": 162.58388255290052,
+            "R2": 0.8792044856463208
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 233.35730159799806
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 242.5836749785293
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 222.8936495160544,
+            "MAE": 143.90034658220952,
+            "R2": 0.9028132356974784
+          }
+        },
+        "drop_month": {
+          "flags": {
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            121.04444844806704,
+            491.9257855015554,
+            487.84586298787036,
+            327.36853313293363
+          ],
+          "cv_mean": 357.0461575176066,
+          "validation": {
+            "RMSE": 246.49125572820336,
+            "MAE": 170.4665315563804,
+            "R2": 0.8692496677157138
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 234.89018561621842
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 264.1994926721909
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 231.89623202893597,
+            "MAE": 150.8771508371921,
+            "R2": 0.8948040265056227
+          }
+        },
+        "drop_both": {
+          "flags": {
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "day_type"
+          ],
+          "cv_rmse": [
+            121.04444844806704,
+            505.943297470112,
+            448.9411953750434,
+            339.7102419181249
+          ],
+          "cv_mean": 353.9097958028368,
+          "validation": {
+            "RMSE": 247.01981342602997,
+            "MAE": 166.96311805832383,
+            "R2": 0.8686883237390716
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 239.98043005979335
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 258.01217064015924
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 232.3934932326804,
+            "MAE": 147.77633660717703,
+            "R2": 0.8943523938018549
+          }
+        },
+        "warmth_add": {
+          "flags": {
+            "season_warmth": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            492.08267604897236,
+            454.20534965072085,
+            315.085253835876
+          ],
+          "cv_mean": 347.0303559924651,
+          "validation": {
+            "RMSE": 239.54012410380767,
+            "MAE": 163.2778946165659,
+            "R2": 0.8765200891977997
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 236.49056932628093
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 244.39779028232573
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 225.3566847039308,
+            "MAE": 144.51460535697575,
+            "R2": 0.9006534882405233
+          }
+        },
+        "warmth_replace": {
+          "flags": {
+            "season_warmth": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            482.45540015228215,
+            443.4015547800549,
+            322.95017573665524
+          ],
+          "cv_mean": 343.8888187758208,
+          "validation": {
+            "RMSE": 244.59893406779963,
+            "MAE": 170.1693502932896,
+            "R2": 0.871249511100473
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 244.15088629947306
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 245.32275341054498
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 230.11595685634225,
+            "MAE": 150.6141205411688,
+            "R2": 0.8964130126398884
+          }
+        },
+        "transition_add": {
+          "flags": {
+            "transition_season": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "transition_season",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            492.08267604897236,
+            497.6689197721745,
+            311.3795817761719
+          ],
+          "cv_mean": 356.96983050790254,
+          "validation": {
+            "RMSE": 240.0131931721811,
+            "MAE": 165.9385746687473,
+            "R2": 0.8760318853266145
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 239.6608006549705
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 240.5827521068591
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 225.80174282220418,
+            "MAE": 146.86952993892933,
+            "R2": 0.9002607008525617
+          }
+        },
+        "transition_replace": {
+          "flags": {
+            "transition_season": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            482.45540015228215,
+            494.9639760055423,
+            311.587077376843
+          ],
+          "cv_mean": 353.9386494922396,
+          "validation": {
+            "RMSE": 244.86469758567577,
+            "MAE": 169.2653370864191,
+            "R2": 0.8709695771592462
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 243.15151191664037
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 247.61384033795534
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 230.3659842182629,
+            "MAE": 149.81399317466165,
+            "R2": 0.8961877900882741
+          }
+        },
+        "semantic_add": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "transition_season",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            488.7705475862599,
+            446.09576901694544,
+            324.4657023585961
+          ],
+          "cv_mean": 346.5200408490232,
+          "validation": {
+            "RMSE": 243.02145184478422,
+            "MAE": 170.53917236254446,
+            "R2": 0.8729048468494741
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 242.25223493195867
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 244.2619606745581
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 228.63187912494695,
+            "MAE": 150.9414440316889,
+            "R2": 0.897744823064642
+          }
+        },
+        "semantic_replace": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            486.49936489749086,
+            472.96556837110614,
+            312.16600847406613
+          ],
+          "cv_mean": 349.5947715442386,
+          "validation": {
+            "RMSE": 240.15741422543584,
+            "MAE": 166.1742093650595,
+            "R2": 0.8758828586550899
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 238.21619587466782
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 243.26811288729868
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 225.93742438514732,
+            "MAE": 147.07808637105342,
+            "R2": 0.900140800539394
+          }
+        },
+        "semantic_no_month": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true,
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            121.04444844806704,
+            491.9257855015554,
+            443.2272065636642,
+            332.71575148133275
+          ],
+          "cv_mean": 347.22829799865485,
+          "validation": {
+            "RMSE": 257.89889643256595,
+            "MAE": 183.62299613832934,
+            "R2": 0.8568673426951445
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 254.39386896347673
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 263.47595861638706
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 242.6284135331698,
+            "MAE": 162.52172337053048,
+            "R2": 0.8848417517495599
+          }
+        },
+        "similarity_add": {
+          "flags": {
+            "season_similarity": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            489.1054852002301,
+            452.7646108468919,
+            324.67974918238974
+          ],
+          "cv_mean": 348.32449741595076,
+          "validation": {
+            "RMSE": 239.8704883219054,
+            "MAE": 167.6623529530248,
+            "R2": 0.8761792571587823
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 238.05586148315064
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 242.78027551276642
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 225.66748768616122,
+            "MAE": 148.39521802463304,
+            "R2": 0.90037926975468
+          }
+        },
+        "similarity_replace": {
+          "flags": {
+            "season_similarity": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.7481444342912,
+            488.7705475862599,
+            446.0954603547631,
+            310.89530968876335
+          ],
+          "cv_mean": 343.1273655160194,
+          "validation": {
+            "RMSE": 240.4396513922977,
+            "MAE": 165.11094621328022,
+            "R2": 0.8755909579894037
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 237.01100905308866
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 245.89051597080842
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 226.20294997282153,
+            "MAE": 146.13700947187587,
+            "R2": 0.8999059500869779
+          }
+        },
+        "similarity_no_month": {
+          "flags": {
+            "season_similarity": true,
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "day_type"
+          ],
+          "cv_rmse": [
+            121.04444844806704,
+            502.70128453375173,
+            454.4550176346112,
+            328.5860743068419
+          ],
+          "cv_mean": 351.696706230818,
+          "validation": {
+            "RMSE": 258.3435855900179,
+            "MAE": 183.80736468007368,
+            "R2": 0.8563733164206293
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 254.083632248551
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 265.0968796209991
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 243.04677214687632,
+            "MAE": 162.68490496417482,
+            "R2": 0.8844442799116572
+          }
+        },
+        "daylight_add": {
+          "flags": {
+            "daylight_hours": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "daylight_hours",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            130.17616025814405,
+            495.9061871562298,
+            424.03913087270183,
+            302.9629761433171
+          ],
+          "cv_mean": 338.2711136075982,
+          "validation": {
+            "RMSE": 341.44482792144777,
+            "MAE": 256.0562848864537,
+            "R2": 0.7491114486912382
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 378.12007712739114
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 271.7518224640005
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 321.2274967192375,
+            "MAE": 226.6312475821504,
+            "R2": 0.7981460931499973
+          }
+        },
+        "daylight_replace": {
+          "flags": {
+            "daylight_hours": true,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "daylight_hours",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            130.64648911312057,
+            482.4519842066295,
+            429.9190025396293,
+            316.6598683265321
+          ],
+          "cv_mean": 339.91933604647784,
+          "validation": {
+            "RMSE": 358.55073261327635,
+            "MAE": 271.72153618288104,
+            "R2": 0.723343425642619
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 399.3372592331836
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 280.18083319365934
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 337.3205416094594,
+            "MAE": 240.49630637799896,
+            "R2": 0.7774142737942249
+          }
+        },
+        "progress_add": {
+          "flags": {
+            "season_progress": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_progress",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            117.72621468867355,
+            581.1007814010435,
+            525.3178959989231,
+            303.2833270545301
+          ],
+          "cv_mean": 381.85705478579257,
+          "validation": {
+            "RMSE": 236.2358984650022,
+            "MAE": 161.30089195508302,
+            "R2": 0.8799031672271208
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 237.87875666990743
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 233.55099618438905
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 222.24810597099074,
+            "MAE": 142.7647924990575,
+            "R2": 0.9033753642043111
+          }
+        },
+        "progress_replace": {
+          "flags": {
+            "season_progress": true,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "season_progress",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            117.81707864559596,
+            564.9024784645976,
+            549.2618972117307,
+            332.17972096584265
+          ],
+          "cv_mean": 391.04029382194176,
+          "validation": {
+            "RMSE": 233.186868758325,
+            "MAE": 159.94717110330467,
+            "R2": 0.8829832725808343
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 231.3172964721551
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 236.18301202954606
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 219.3796127328274,
+            "MAE": 141.5666362200482,
+            "R2": 0.9058534816628935
+          }
+        }
+      }
+    },
+    "xgboost": {
+      "reference_run": "X1",
+      "runs": {
+        "control": {
+          "flags": {},
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            125.01889310345257,
+            386.6468632680214,
+            441.56318559748615,
+            359.3335519576484
+          ],
+          "cv_mean": 328.14062348165214,
+          "validation": {
+            "RMSE": 239.74084315151643,
+            "MAE": 166.9910430908203,
+            "R2": 0.8763130903244019
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 231.14272849799968
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 253.04552764769426
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 225.5455251991846,
+            "MAE": 147.80104527190394,
+            "R2": 0.9004869211394215
+          }
+        },
+        "drop_season": {
+          "flags": {
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "day_type"
+          ],
+          "cv_rmse": [
+            125.21997831316695,
+            376.1287179942526,
+            398.4023759028051,
+            350.5490225168229
+          ],
+          "cv_mean": 312.5750236817619,
+          "validation": {
+            "RMSE": 246.02442078988827,
+            "MAE": 171.0875701904297,
+            "R2": 0.8697444796562195
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 245.42240372468035
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 246.99617279423583
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 231.4570241736879,
+            "MAE": 151.42681327076625,
+            "R2": 0.8952021282230199
+          }
+        },
+        "drop_month": {
+          "flags": {
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            124.76212913856311,
+            405.10623606654093,
+            441.74863822653714,
+            367.7605156552291
+          ],
+          "cv_mean": 334.84437977171757,
+          "validation": {
+            "RMSE": 250.79766496121928,
+            "MAE": 172.04171752929688,
+            "R2": 0.8646411299705505
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 239.83666316891586
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 267.5970472324013
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 235.94764847243755,
+            "MAE": 152.27132330673834,
+            "R2": 0.8910961985674437
+          }
+        },
+        "drop_both": {
+          "flags": {
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "day_type"
+          ],
+          "cv_rmse": [
+            124.90624218163599,
+            414.4584946047071,
+            404.8583278444449,
+            369.6281492933134
+          ],
+          "cv_mean": 328.4628034810254,
+          "validation": {
+            "RMSE": 250.05423630434657,
+            "MAE": 171.02398681640625,
+            "R2": 0.8654423952102661
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 242.6397632036019
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 261.61572785767294
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 235.2482472651864,
+            "MAE": 151.37054633223303,
+            "R2": 0.8917408717572237
+          }
+        },
+        "warmth_add": {
+          "flags": {
+            "season_warmth": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.3010455283823,
+            396.28184020340876,
+            409.44115877620317,
+            357.01624831721597
+          ],
+          "cv_mean": 322.26007320630254,
+          "validation": {
+            "RMSE": 242.22369084433092,
+            "MAE": 170.77536010742188,
+            "R2": 0.8737379312515259
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 242.68132718134703
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 241.48079148505786
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 227.8813634973224,
+            "MAE": 151.15048297082996,
+            "R2": 0.8984150545917315
+          }
+        },
+        "warmth_replace": {
+          "flags": {
+            "season_warmth": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "day_type"
+          ],
+          "cv_rmse": [
+            125.19631849244809,
+            394.32226271794497,
+            396.6012441672366,
+            373.6722536193984
+          ],
+          "cv_mean": 322.448019749257,
+          "validation": {
+            "RMSE": 255.06093787808825,
+            "MAE": 178.8455810546875,
+            "R2": 0.8600001335144043
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 253.1742313235097
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 258.0869524017051
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 239.9584879206304,
+            "MAE": 158.29329947902733,
+            "R2": 0.8873622501396499
+          }
+        },
+        "transition_add": {
+          "flags": {
+            "transition_season": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "transition_season",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            126.3010455283823,
+            396.28184020340876,
+            445.33765279841316,
+            365.7749051670986
+          ],
+          "cv_mean": 333.4238609243257,
+          "validation": {
+            "RMSE": 248.73601562449696,
+            "MAE": 177.61126708984375,
+            "R2": 0.8668574094772339
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 249.6399986104991
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 247.26513477439556
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 234.00807843138526,
+            "MAE": 157.20085079430444,
+            "R2": 0.8928792921890942
+          }
+        },
+        "transition_replace": {
+          "flags": {
+            "transition_season": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            125.19631849244809,
+            394.32226271794497,
+            458.67903061400136,
+            378.4481883296576
+          ],
+          "cv_mean": 339.161450038513,
+          "validation": {
+            "RMSE": 249.57301818556027,
+            "MAE": 173.35299682617188,
+            "R2": 0.8659598231315613
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 248.90424708861437
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 250.65225070054728
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 234.79552386234624,
+            "MAE": 153.43191002783348,
+            "R2": 0.8921571492978309
+          }
+        },
+        "semantic_add": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "transition_season",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            125.38382477666327,
+            381.235225123545,
+            439.89551316193257,
+            366.5179906907709
+          ],
+          "cv_mean": 328.25813843822795,
+          "validation": {
+            "RMSE": 248.43066028320658,
+            "MAE": 172.33560180664062,
+            "R2": 0.8671841025352478
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 243.39246213677202
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 256.3794642468464
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 233.72079316840214,
+            "MAE": 152.53142923924113,
+            "R2": 0.8931421490152507
+          }
+        },
+        "semantic_replace": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            124.26134882778312,
+            388.2065735533081,
+            413.57494408510775,
+            351.6270218569671
+          ],
+          "cv_mean": 319.4174720807915,
+          "validation": {
+            "RMSE": 256.06179063850976,
+            "MAE": 180.94679260253906,
+            "R2": 0.8588992357254028
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 258.53253240646524
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 252.0093856759109
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 240.90008583320378,
+            "MAE": 160.15306691818586,
+            "R2": 0.8864765339482796
+          }
+        },
+        "semantic_no_month": {
+          "flags": {
+            "season_warmth": true,
+            "transition_season": true,
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "season_warmth",
+            "transition_season",
+            "day_type"
+          ],
+          "cv_rmse": [
+            124.88266367875086,
+            402.29513419876207,
+            414.0728913790421,
+            379.07399508539226
+          ],
+          "cv_mean": 330.0811710854868,
+          "validation": {
+            "RMSE": 270.6475308172975,
+            "MAE": 189.87461853027344,
+            "R2": 0.8423667550086975
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 266.69472834122536
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 276.9289591889949
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 254.62218852352115,
+            "MAE": 168.05493112568442,
+            "R2": 0.8731751882959079
+          }
+        },
+        "similarity_add": {
+          "flags": {
+            "season_similarity": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            127.18053190371748,
+            400.95014107118106,
+            412.63035818999066,
+            348.81375985258956
+          ],
+          "cv_mean": 322.39369775436967,
+          "validation": {
+            "RMSE": 250.3294469918591,
+            "MAE": 176.08200073242188,
+            "R2": 0.8651460409164429
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 247.87956217435516
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 254.2466353022199
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 235.50715258692708,
+            "MAE": 155.8473209971888,
+            "R2": 0.8915024488273271
+          }
+        },
+        "similarity_replace": {
+          "flags": {
+            "season_similarity": true,
+            "include_seasons": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "day_type"
+          ],
+          "cv_rmse": [
+            125.01889310345257,
+            388.37823864114733,
+            415.3931872334933,
+            368.17194098002636
+          ],
+          "cv_mean": 324.2405649895299,
+          "validation": {
+            "RMSE": 245.3032721194318,
+            "MAE": 173.04412841796875,
+            "R2": 0.8705069422721863
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 239.06394607405775
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 255.08357239589145
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 230.77859157841095,
+            "MAE": 153.15853898156905,
+            "R2": 0.8958155819983966
+          }
+        },
+        "similarity_no_month": {
+          "flags": {
+            "season_similarity": true,
+            "include_seasons": false,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "similarity_winter",
+            "similarity_spring",
+            "similarity_summer",
+            "similarity_autumn",
+            "day_type"
+          ],
+          "cv_rmse": [
+            124.76212913856311,
+            408.7120395217151,
+            412.3223102137453,
+            360.6417132175645
+          ],
+          "cv_mean": 326.609548022897,
+          "validation": {
+            "RMSE": 266.3479133342328,
+            "MAE": 189.7317352294922,
+            "R2": 0.8473353981971741
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 263.3293298087017
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 271.16487719651303
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 250.5771626404267,
+            "MAE": 167.92847143170314,
+            "R2": 0.8771727559452602
+          }
+        },
+        "daylight_add": {
+          "flags": {
+            "daylight_hours": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "daylight_hours",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            129.46816542832065,
+            374.5760103103241,
+            384.40479559313513,
+            326.7754628563779
+          ],
+          "cv_mean": 303.80610854703946,
+          "validation": {
+            "RMSE": 334.6087850946236,
+            "MAE": 251.48245239257812,
+            "R2": 0.7590569257736206
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 360.8148113991442
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 287.14316170248594
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 314.7962320646627,
+            "MAE": 222.58302607093592,
+            "R2": 0.8061477778288109
+          }
+        },
+        "daylight_replace": {
+          "flags": {
+            "daylight_hours": true,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "daylight_hours",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            134.23375570948986,
+            398.27832604850596,
+            396.56558804944234,
+            343.3203792560238
+          ],
+          "cv_mean": 318.0995122658655,
+          "validation": {
+            "RMSE": 363.095179498434,
+            "MAE": 272.6582336425781,
+            "R2": 0.7162860631942749
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 399.7816591590965
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 294.1366604148487
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 341.5959103522964,
+            "MAE": 241.3253738878343,
+            "R2": 0.7717361920100577
+          }
+        },
+        "progress_add": {
+          "flags": {
+            "season_progress": true
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "month",
+            "hour_sin",
+            "hour_cos",
+            "season_progress",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            120.85507527096246,
+            482.7286699068121,
+            540.2969669542853,
+            352.3916056747096
+          ],
+          "cv_mean": 374.0680794516923,
+          "validation": {
+            "RMSE": 238.50025386516887,
+            "MAE": 167.98361206054688,
+            "R2": 0.8775898218154907
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 233.55647905003622
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 246.29568104211654
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 224.3783808871564,
+            "MAE": 148.67955215590547,
+            "R2": 0.9015141692713796
+          }
+        },
+        "progress_replace": {
+          "flags": {
+            "season_progress": true,
+            "month": false
+          },
+          "input_columns": [
+            "hour",
+            "temperature",
+            "humidity",
+            "wind_speed",
+            "visibility",
+            "dew_point_temp",
+            "solar_radiation",
+            "rainfall",
+            "snowfall",
+            "has_rain",
+            "has_snow",
+            "day_of_week",
+            "hour_sin",
+            "hour_cos",
+            "season_progress",
+            "seasons",
+            "day_type"
+          ],
+          "cv_rmse": [
+            123.03086502987777,
+            480.9151432425475,
+            574.1424855817587,
+            379.42114628734123
+          ],
+          "cv_mean": 389.37741003538133,
+          "validation": {
+            "RMSE": 238.9412846286719,
+            "MAE": 167.7339324951172,
+            "R2": 0.8771367073059082
+          },
+          "validation_by_season": {
+            "Autumn": {
+              "rows": 719,
+              "RMSE": 239.4989398462966
+            },
+            "Summer": {
+              "rows": 444,
+              "RMSE": 238.03546545105416
+            }
+          },
+          "validation_all_hours": {
+            "RMSE": 224.7933082832873,
+            "MAE": 148.45857371224298,
+            "R2": 0.9011495864354183
+          }
+        }
+      }
+    }
+  }
+}
