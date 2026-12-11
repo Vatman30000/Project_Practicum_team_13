@@ -91,9 +91,8 @@ def cross_validate(
 ) -> np.ndarray:
     """RMSE по каждому временному фолду (положительные значения).
 
-    Использует ручной цикл с deepcopy вместо `cross_val_score`: это
-    позволяет передавать `fit_params` (например, `cat_features` для
-    CatBoost) и не зависит от версии sklearn.
+    Ручной цикл с deepcopy обучает отдельную копию пайплайна на каждом фолде
+    и передаёт в fit дополнительные `fit_params`, если они заданы.
     """
     fit_params = fit_params or {}
     scores = []

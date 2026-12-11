@@ -47,11 +47,12 @@
 
 ### Стратегия предобработки
 
-Сохраняются все строки (включая нерабочие часы), оба температурных
-признака, целевая в исходных единицах без преобразования. Для линейных
-моделей — `StandardScaler` + one-hot кодирование категорий; для деревьев
-(например, CatBoost) — нативная обработка категорий без масштабирования.
-Сравнение экспериментов — на одинаковых временных фолдах.
+Загрузчик сохраняет все часы, оба температурных признака и целевую в исходных
+единицах. Текущие конфиги исключают закрытые часы после хронологического
+разбиения. Для Ridge используется `StandardScaler` и one-hot кодирование.
+LightGBM и XGBoost используют one-hot без масштабирования. CatBoost получает
+категории в исходном виде. Сравнение экспериментов проводится на одинаковых
+временных фолдах.
 
 ## Методология и валидация
 
@@ -87,18 +88,16 @@
 - **train → validation → test = 70/15/15**, без `shuffle`. Test **заморожен**:
   используется один раз в конце для итоговой оценки, не участвует
   в отборе признаков и подборе гиперпараметров.
-- **Внутри train — `TimeSeriesSplit(n_splits=4, gap=24)`**: каждый фолд
-  обучается только на прошлом и валидируется на будущем. `gap=24`
-  исключает 24 часа между обучающей и проверочной частями — защита
-  от утечки из-за сильной автокорреляции соседних часов (спрос в час `h`
-  тесно связан со спросом в час `h+1`).
+- **Внутри train — `TimeSeriesSplit(n_splits=4, gap=24)`**. Каждый фолд
+  обучается на прошлом и валидируется на будущем. `gap=24` исключает 24 строки
+  между частями фолда после фильтрации закрытых часов.
 - **Результат по фолдам — среднее и разброс (`mean ± std`)**, а не одна
   цифра: это показывает стабильность качества на разных временных
   интервалах (у спроса сильная сезонность, поэтому разброс между фолдами
   значим).
-- **Утечек данных нет:** препроцессинг (масштабирование, one-hot
-  кодирование) обучается только внутри обучающей части каждого фолда
-  и применяется к валидации/тесту без пересчёта.
+- **Обучаемая предобработка** в CV настраивается на обучающей части каждого
+  фолда. Для внешних validation и test используются параметры, полученные
+  при обучении на train.
 
 ## Моделирование и оптимизация
 
@@ -124,20 +123,86 @@ python3.12 -m venv .venv
 .venv/bin/python -m src.pipeline.run --model catboost --tune
 ```
 
+### Общий интерфейс предобработки
+
+Используйте `src.pipeline` для загрузки CSV, генерации признаков и сборки модели.
+`load_dataset()` берёт закреплённый CSV из KaggleHub. Параметр `data_path`
+позволяет открыть его локальную копию. `add_features()` работает с копией
+таблицы. `feature_groups()` возвращает числовые и категориальные колонки,
+а `feature_columns()` возвращает их единым списком.
+
+```python
+from src.pipeline import (
+    FeatureConfig, SplitConfig, add_features, build_pipeline,
+    feature_groups, load_dataset,
+)
+from src.pipeline.validation import chronological_split
+
+target = "rented_bike_count"
+features = FeatureConfig(day_type=True, precipitation_flags=True)
+num_cols, cat_cols = feature_groups(features, target=target)
+columns = num_cols + cat_cols
+frame = add_features(load_dataset(target=target), features)
+train, validation, _ = chronological_split(frame, SplitConfig())
+
+model_name = "catboost"  # также ridge, lightgbm или xgboost
+pipeline = build_pipeline(model_name, num_cols=num_cols, cat_cols=cat_cols, clip_negative=True)
+pipeline.fit(train[columns], train[target])
+predictions = pipeline.predict(validation[columns])
+```
+
+Для CatBoost фабрика передаёт категории из `cat_cols` в конструктор модели.
+Одинаковый вызов `pipeline.fit(X_train, y_train)` подходит для всех моделей.
+Если в параметрах CatBoost также задан `cat_features`, он должен содержать
+те же имена колонок. При подборе гиперпараметров состав категорий фиксируется
+при сборке пайплайна.
+При отборе признаков соберите новый пайплайн с соответствующим `cat_cols`.
+Для работы только с преобразователем используйте
+`build_preprocessor(FAMILY_BY_MODEL[model_name], num_cols, cat_cols)` из
+`src.pipeline`. Внутри `build_pipeline()` он уже включён в шаг `prep`.
+Передавайте обе группы колонок при сборке, чтобы включить проверку входа.
+Обучайте преобразователь только на train. Параметр `clip_negative` задаёт
+поведение `predict()`, которое используется и при ручной CV, и при подборе.
+При расчёте метрик по этим предсказаниям используйте
+`regression_metrics(..., clip_negative=False)`, чтобы сохранить политику модели.
+
+Входной контракт требует обязательные колонки, конечные числовые значения
+и категории из `CATEGORY_LEVELS`. Пропуски и неизвестные категории вызывают
+`ValueError` с именем колонки. Статус `functioning_day` используется при
+разбиении и оценке. Признак `day_type` заменяет `holiday` и
+`is_weekend` во входах модели, а `day_of_week` остаётся даже при выключенном
+одноимённом флаге. Поправки праздников выполняются до `day_type`, флаги осадков
+считаются до `log1p`, а `restore_humidity` использует точку росы даже при
+`drop_dew_point=True`.
+
+### Автоматические тесты
+
+```bash
+uv sync --locked
+uv run --locked python -m pytest -m "not slow"  # быстрые проверки без CSV
+uv run --locked python -m pytest                # полный набор
+uv run --locked python -m pytest -m slow        # только регрессия Ridge
+```
+
+Регрессия использует локальный CSV из кеша KaggleHub или путь из
+`SEOUL_BIKE_DATA_PATH` и сверяет SHA-256 с эталоном ноутбука 04. При отсутствии
+CSV проверка пропускается. Чтобы заранее заполнить кеш, выполните
+`uv run --locked python -c "from src.pipeline import load_dataset; load_dataset()"`.
+
 ### Baseline-модель
 
 За baseline взяли **линейную регрессию с регуляризацией Ridge** — простую,
 быструю и интерпретируемую. Для неё числовые признаки масштабируются
 (`StandardScaler`), категориальные кодируются one-hot.
 
-Признаки baseline:
+Признаки исторического baseline по всем часам:
 - **базовые числовые:** `hour`, `temperature`, `humidity`, `wind_speed`,
   `visibility`, `dew_point_temp`, `solar_radiation`, `rainfall`, `snowfall`;
 - **категориальные:** `seasons`, `holiday`, `functioning_day`;
 - **добавленные временные:** `day_of_week`, `month`, `is_weekend`,
   `hour_sin`, `hour_cos`.
 
-Метрики Ridge (`configs/ridge.json`):
+Сохранённые метрики Ridge по всем часам:
 
 | split | RMSE | MAE | R² |
 |---|---:|---:|---:|

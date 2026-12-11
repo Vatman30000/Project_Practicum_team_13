@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+from collections.abc import Callable
 from copy import deepcopy
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
@@ -10,9 +11,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import mean_squared_error
+from sklearn.pipeline import Pipeline
 
-from .config import CATEGORY_LEVELS, ModelConfig, PipelineConfig, config_from_file
-from .data import add_features, feature_columns, load_dataset
+from .config import ModelConfig, PipelineConfig, config_from_file
+from .data import add_features, feature_groups, load_dataset
 from .models import FAMILY_BY_MODEL, build_pipeline, effective_model_params
 from .tuning import RMSE_SCORING, build_search
 from .validation import (
@@ -95,21 +98,17 @@ def _evaluate_all_hours(frame, predictions: pd.Series, target) -> dict:
     }
 
 
-def run(cfg: PipelineConfig) -> dict:
+def run(
+    cfg: PipelineConfig,
+    *,
+    validation_group_column: str | None = None,
+    validation_analysis: Callable[[Pipeline, pd.DataFrame, pd.Series, pd.Series], dict] | None = None,
+) -> dict:
     """Выполняет прогон и возвращает метрики и сведения для его воспроизведения."""
     cfg = deepcopy(cfg)
     keep_non_functioning = cfg.split.keep_non_functioning
-    cols = feature_columns(cfg.features, keep_non_functioning=keep_non_functioning)
-    target_used_for_features = (
-        (cfg.features.restore_humidity and cfg.target == "dew_point_temp")
-        or (cfg.features.day_type and cfg.target == "holiday")
-    )
-    if cfg.target in cols or target_used_for_features:
-        raise ValueError(f"Целевая колонка {cfg.target!r} используется во входных признаках")
-
-    cat_cols = [col for col in cols if col in CATEGORY_LEVELS]
-    num_cols = [c for c in cols if c not in cat_cols]
-    fit_params = {"model__cat_features": cat_cols} if cfg.model.name == "catboost" else {}
+    num_cols, cat_cols = feature_groups(cfg.features, target=cfg.target)
+    cols = num_cols + cat_cols
     pipeline = build_pipeline(
         cfg.model.name,
         cfg.model.params,
@@ -127,7 +126,6 @@ def run(cfg: PipelineConfig) -> dict:
     df = load_dataset(cfg.data_path, cfg.dataset, target=cfg.target)
     dataset = df.attrs["dataset"]
     print(f"=== Данные ({dataset['source']}): {dataset['path']} ===")
-    df = add_features(df, cfg.features)
     (train_df, val_df, test_df), (_, all_val, all_test) = split_with_all_hours(df, cfg.split)
     splits = {
         "train": _time_range(train_df),
@@ -161,17 +159,19 @@ def run(cfg: PipelineConfig) -> dict:
         "cv_folds": folds,
     }
     print(f"Сплит (train/val/test): {len(train_df)} / {len(val_df)} / {len(test_df)}")
+    train_df = add_features(train_df, cfg.features)
+    val_df = add_features(val_df, cfg.features)
     X_train, y_train = train_df[cols], train_df[cfg.target]
     X_val, y_val = val_df[cols], val_df[cfg.target]
 
-    baseline_folds = cross_validate(pipeline, X_train, y_train, cv, fit_params=fit_params)
-    pipeline.fit(X_train, y_train, **fit_params)
+    baseline_folds = cross_validate(pipeline, X_train, y_train, cv)
+    pipeline.fit(X_train, y_train)
     baseline, val_predictions = _model_metrics(pipeline, X_train, y_train, X_val, y_val, baseline_folds)
     tuned = None
 
     if search is not None:
         print(f"=== Подбор гиперпараметров: {cfg.tuning.method} ===")
-        search.fit(X_train, y_train, **fit_params)
+        search.fit(X_train, y_train)
         pipeline = search.best_estimator_
         rmse_column = "score" if cfg.tuning.scoring == RMSE_SCORING else "rmse"
         best_folds = [
@@ -197,6 +197,7 @@ def run(cfg: PipelineConfig) -> dict:
         }
 
     if cfg.evaluate_test:
+        test_df = add_features(test_df, cfg.features)
         test_predictions = pd.Series(pipeline.predict(test_df[cols]), index=test_df.index)
         selected["test_metrics"] = regression_metrics(
             test_df[cfg.target], test_predictions, clip_negative=False
@@ -216,6 +217,17 @@ def run(cfg: PipelineConfig) -> dict:
     }
     if all_hours is not None:
         results["all_hours_evaluation"] = all_hours
+    if validation_group_column is not None:
+        groups = val_df.groupby(validation_group_column, observed=True).groups
+        results["validation_groups"] = {
+            str(label): {
+                "rows": len(indices),
+                "RMSE": float(np.sqrt(mean_squared_error(y_val.loc[indices], val_predictions.loc[indices]))),
+            }
+            for label, indices in groups.items()
+        }
+    if validation_analysis is not None:
+        results["validation_analysis"] = validation_analysis(pipeline, X_val, y_val, val_predictions)
     return results
 
 

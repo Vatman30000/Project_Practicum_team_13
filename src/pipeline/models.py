@@ -208,9 +208,20 @@ def build_pipeline(
     family = FAMILY_BY_MODEL[model_name]
     num_cols = num_cols or []
     cat_cols = cat_cols or []
+    model_params = params or {}
+    if model_name == "catboost":
+        configured = model_params.get("cat_features")
+        if configured is not None and (
+            not isinstance(configured, (list, tuple))
+            or not all(isinstance(col, str) for col in configured)
+            or sorted(configured) != sorted(cat_cols)
+        ):
+            raise ValueError(f"Параметр cat_features должен совпадать с cat_cols: {cat_cols!r}")
+        # CatBoost копирует get_params(). Кортеж имён совместим со sklearn.clone.
+        model_params = {**model_params, "cat_features": tuple(cat_cols)}
 
     preprocessor = build_preprocessor(family, num_cols, cat_cols)
-    estimator = _make_estimator(model_name, params or {}, random_state)
+    estimator = _make_estimator(model_name, model_params, random_state)
 
     return RegressionPipeline(
         steps=[("prep", preprocessor), ("model", estimator)],
