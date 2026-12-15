@@ -15,7 +15,7 @@ from sklearn.utils.validation import check_is_fitted
 from .config import CATEGORY_LEVELS
 from .data import _validate_values
 
-_OHE_FAMILIES = {"linear", "tree", "xgb", "lgb"}
+_OHE_FAMILIES = {"linear", "knn", "tree", "xgb", "lgb"}
 
 _NUMERIC_SCALERS = {
     "standard": StandardScaler,
@@ -75,7 +75,7 @@ def build_preprocessor(
 
     categories = [CATEGORY_LEVELS[col] for col in cat_cols]
 
-    scaler_name = numeric_scaler or ("standard" if family == "linear" else "none")
+    scaler_name = numeric_scaler or ("standard" if family in {"linear", "knn"} else "none")
     scaler_class = _NUMERIC_SCALERS[scaler_name]
     num_transform = scaler_class() if scaler_class is not None else "passthrough"
 

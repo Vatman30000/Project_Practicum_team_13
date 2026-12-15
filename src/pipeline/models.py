@@ -15,6 +15,7 @@ FAMILY_BY_MODEL: dict[str, str] = {
     "ridge": "linear",
     "lasso": "linear",
     "elasticnet": "linear",
+    "knn": "knn",
     "random_forest": "tree",
     "xgboost": "xgb",
     "lightgbm": "lgb",
@@ -27,6 +28,7 @@ _DEFAULTS: dict[str, dict] = {
     "ridge": {"alpha": 1.0},
     "lasso": {"alpha": 1.0},
     "elasticnet": {"alpha": 1.0, "l1_ratio": 0.5},
+    "knn": {"n_neighbors": 10, "weights": "uniform", "metric": "euclidean"},
     "random_forest": {
         "n_estimators": 100,
         "max_depth": None,
@@ -95,6 +97,10 @@ def _make_estimator(
         from sklearn.linear_model import ElasticNet, Lasso, Ridge
 
         cls = {"ridge": Ridge, "lasso": Lasso, "elasticnet": ElasticNet}[model_name]
+    elif model_name == "knn":
+        from sklearn.neighbors import KNeighborsRegressor
+
+        cls = KNeighborsRegressor
     elif model_name == "random_forest":
         from sklearn.ensemble import RandomForestRegressor
 
@@ -130,7 +136,7 @@ def effective_model_params(model_name: str, params: dict, random_state: int) -> 
     if model_name == "catboost":
         if "random_state" not in params:
             seed["random_seed"] = random_state
-    elif model_name not in {"dummy", "linear"}:
+    elif model_name not in {"dummy", "knn", "linear"}:
         seed["random_state"] = random_state
     return {**_DEFAULTS[model_name], **seed, **params}
 
