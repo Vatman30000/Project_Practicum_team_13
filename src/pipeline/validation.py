@@ -41,8 +41,7 @@ def chronological_split(
     return selected
 
 
-def split_with_all_hours(df: pd.DataFrame, cfg: SplitConfig) -> tuple[TimePartitions, TimePartitions]:
-    """Возвращает рабочие выборки пайплайна и исходные интервалы до фильтрации."""
+def _split_boundaries(df: pd.DataFrame, cfg: SplitConfig) -> tuple[int, int]:
     n = len(df)
 
     train_end = int(n * cfg.train_frac)
@@ -53,6 +52,28 @@ def split_with_all_hours(df: pd.DataFrame, cfg: SplitConfig) -> tuple[TimePartit
             "Некорректные доли train/val: "
             "проверьте train_frac и val_frac"
         )
+    return train_end, val_end
+
+
+def _filter_working_hours(frame: pd.DataFrame, name: str) -> pd.DataFrame:
+    working = frame.loc[working_hours_mask(frame)]
+    if working.empty:
+        raise ValueError(f"Выборка {name} оказалась пустой после фильтрации")
+    return working.copy()
+
+
+def tuning_partition(df: pd.DataFrame, cfg: SplitConfig, *, validation: bool = False):
+    """Извлекает одну выборку для тюнинга, сохраняя исходные границы сплита."""
+    train_end, val_end = _split_boundaries(df, cfg)
+    name = "Validation" if validation else "Train"
+    all_hours = df.iloc[train_end:val_end] if validation else df.iloc[:train_end]
+    working = all_hours.copy() if cfg.keep_non_functioning else _filter_working_hours(all_hours, name)
+    return working, all_hours
+
+
+def split_with_all_hours(df: pd.DataFrame, cfg: SplitConfig) -> tuple[TimePartitions, TimePartitions]:
+    """Возвращает рабочие выборки пайплайна и исходные интервалы до фильтрации."""
+    train_end, val_end = _split_boundaries(df, cfg)
 
     all_hours = (
         df.iloc[:train_end].copy(),
@@ -62,16 +83,10 @@ def split_with_all_hours(df: pd.DataFrame, cfg: SplitConfig) -> tuple[TimePartit
     if cfg.keep_non_functioning:
         return all_hours, all_hours
 
-    def filter_working_hours(frame: pd.DataFrame, name: str) -> pd.DataFrame:
-        working = frame.loc[working_hours_mask(frame)]
-        if working.empty:
-            raise ValueError(f"Выборка {name} оказалась пустой после фильтрации")
-        return working.copy()
-
     working_hours = (
-        filter_working_hours(all_hours[0], "Train"),
-        filter_working_hours(all_hours[1], "Validation"),
-        filter_working_hours(all_hours[2], "Test"),
+        _filter_working_hours(all_hours[0], "Train"),
+        _filter_working_hours(all_hours[1], "Validation"),
+        _filter_working_hours(all_hours[2], "Test"),
     )
     return working_hours, all_hours
 
