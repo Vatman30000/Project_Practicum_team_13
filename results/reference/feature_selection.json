@@ -1,0 +1,2739 @@
+{
+  "dataset_sha256": "373339b71a8935d69e9af0abf26a70744632119862eeb3919efb389a7b749c60",
+  "splits": {
+    "train": {
+      "rows": 6084,
+      "start": "2017-12-01T00:00:00",
+      "end": "2018-08-13T11:00:00"
+    },
+    "validation": {
+      "rows": 1163,
+      "start": "2018-08-13T12:00:00",
+      "end": "2018-10-07T05:00:00"
+    },
+    "test": {
+      "rows": 1218,
+      "start": "2018-10-07T06:00:00",
+      "end": "2018-11-30T23:00:00"
+    }
+  },
+  "cv_folds": [
+    {
+      "fold": 1,
+      "train": {
+        "rows": 1196,
+        "start": "2017-12-01T00:00:00",
+        "end": "2018-01-19T19:00:00"
+      },
+      "validation": {
+        "rows": 1216,
+        "start": "2018-01-20T20:00:00",
+        "end": "2018-03-12T11:00:00"
+      },
+      "gap_rows": 24,
+      "gap_hours": 24.0
+    },
+    {
+      "fold": 2,
+      "train": {
+        "rows": 2412,
+        "start": "2017-12-01T00:00:00",
+        "end": "2018-03-11T11:00:00"
+      },
+      "validation": {
+        "rows": 1216,
+        "start": "2018-03-12T12:00:00",
+        "end": "2018-05-03T03:00:00"
+      },
+      "gap_rows": 24,
+      "gap_hours": 24.0
+    },
+    {
+      "fold": 3,
+      "train": {
+        "rows": 3628,
+        "start": "2017-12-01T00:00:00",
+        "end": "2018-05-02T03:00:00"
+      },
+      "validation": {
+        "rows": 1216,
+        "start": "2018-05-03T04:00:00",
+        "end": "2018-06-23T19:00:00"
+      },
+      "gap_rows": 24,
+      "gap_hours": 24.0
+    },
+    {
+      "fold": 4,
+      "train": {
+        "rows": 4844,
+        "start": "2017-12-01T00:00:00",
+        "end": "2018-06-22T19:00:00"
+      },
+      "validation": {
+        "rows": 1216,
+        "start": "2018-06-23T20:00:00",
+        "end": "2018-08-13T11:00:00"
+      },
+      "gap_rows": 24,
+      "gap_hours": 24.0
+    }
+  ],
+  "models": {
+    "ridge": {
+      "База": {
+        "flags": {},
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": false,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": false,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "ridge",
+            "params": {
+              "alpha": 1.0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "holiday"
+        ],
+        "cv_folds": [
+          188.57096770634604,
+          500.98464064520863,
+          685.4657596344676,
+          751.825664763087
+        ],
+        "cv_mean": 531.7117581872773,
+        "cv_std": 218.39195422073666,
+        "validation": {
+          "RMSE": 528.7444458693315,
+          "MAE": 413.31513426807675,
+          "R2": 0.39836734096434445
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 537.395651219078
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 514.4264792928434
+          }
+        }
+      },
+      "R3": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "log_precipitation": true,
+          "restore_humidity": true,
+          "correct_holidays": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": true,
+            "drop_dew_point": false,
+            "restore_humidity": true,
+            "correct_holidays": true,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "ridge",
+            "params": {
+              "alpha": 1.0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "seasons",
+          "holiday"
+        ],
+        "cv_folds": [
+          141.30238699167901,
+          454.7758749544418,
+          622.8316036281947,
+          712.5136094063358
+        ],
+        "cv_mean": 482.85586874516287,
+        "cv_std": 217.82054032554746,
+        "validation": {
+          "RMSE": 461.72223149641957,
+          "MAE": 363.9916596791557,
+          "R2": 0.54122331549731
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 477.3743809276375
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 435.18329724305624
+          }
+        }
+      },
+      "R3 + T × радиация": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "log_precipitation": true,
+          "restore_humidity": true,
+          "correct_holidays": true,
+          "temperature_solar": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": true,
+            "drop_dew_point": false,
+            "restore_humidity": true,
+            "correct_holidays": true,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": true,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "ridge",
+            "params": {
+              "alpha": 1.0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "temperature_solar",
+          "seasons",
+          "holiday"
+        ],
+        "cv_folds": [
+          132.14452160561476,
+          437.10600263287074,
+          627.2581566594469,
+          709.4907609046908
+        ],
+        "cv_mean": 476.4998604506558,
+        "cv_std": 222.00523585887032,
+        "validation": {
+          "RMSE": 451.26848538392534,
+          "MAE": 357.0697901179517,
+          "R2": 0.561762257883249
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 469.3213482107647
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 420.3932560260684
+          }
+        }
+      },
+      "R3 · флаг перехода": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "log_precipitation": true,
+          "restore_humidity": true,
+          "correct_holidays": true,
+          "include_seasons": false,
+          "transition_season": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": true,
+            "drop_dew_point": false,
+            "restore_humidity": true,
+            "correct_holidays": true,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": false,
+            "season_warmth": false,
+            "transition_season": true,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "ridge",
+            "params": {
+              "alpha": 1.0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "transition_season",
+          "holiday"
+        ],
+        "cv_folds": [
+          141.3023869916788,
+          454.74372436105637,
+          635.2913838925273,
+          710.3485631365057
+        ],
+        "cv_mean": 485.421514595442,
+        "cv_std": 219.32410702255208,
+        "validation": {
+          "RMSE": 436.752689831562,
+          "MAE": 350.76669111413486,
+          "R2": 0.5895020965696521
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 436.21159551774133
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 437.6275024843715
+          }
+        }
+      },
+      "R3 · близости сезонов": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "log_precipitation": true,
+          "restore_humidity": true,
+          "correct_holidays": true,
+          "include_seasons": false,
+          "season_similarity": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": true,
+            "drop_dew_point": false,
+            "restore_humidity": true,
+            "correct_holidays": true,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": false,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": true,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "ridge",
+            "params": {
+              "alpha": 1.0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "similarity_winter",
+          "similarity_spring",
+          "similarity_summer",
+          "similarity_autumn",
+          "holiday"
+        ],
+        "cv_folds": [
+          141.30238699167873,
+          454.7381585080559,
+          611.7929984227493,
+          712.5398567312828
+        ],
+        "cv_mean": 480.09335016344164,
+        "cv_std": 216.1008897702361,
+        "validation": {
+          "RMSE": 444.20213348826996,
+          "MAE": 353.6582123925502,
+          "R2": 0.575379412492476
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 449.6881246670866
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 435.17163502874905
+          }
+        }
+      },
+      "R3 · близости + T × радиация": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "log_precipitation": true,
+          "restore_humidity": true,
+          "correct_holidays": true,
+          "include_seasons": false,
+          "season_similarity": true,
+          "temperature_solar": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": true,
+            "drop_dew_point": false,
+            "restore_humidity": true,
+            "correct_holidays": true,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": true,
+            "include_seasons": false,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": true,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "ridge",
+            "params": {
+              "alpha": 1.0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "temperature_solar",
+          "similarity_winter",
+          "similarity_spring",
+          "similarity_summer",
+          "similarity_autumn",
+          "holiday"
+        ],
+        "cv_folds": [
+          132.1445216056148,
+          437.0685759171383,
+          615.356531504018,
+          709.5223725107307
+        ],
+        "cv_mean": 473.52300038437545,
+        "cv_std": 220.0458162692708,
+        "validation": {
+          "RMSE": 437.8204205180376,
+          "MAE": 348.9570872036213,
+          "R2": 0.5874925521449899
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 448.24739056898153
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 420.38715837082947
+          }
+        }
+      }
+    },
+    "catboost": {
+      "База": {
+        "flags": {},
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": false,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": false,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 500,
+              "learning_rate": 0.05,
+              "depth": 6,
+              "loss_function": "RMSE",
+              "allow_writing_files": false,
+              "verbose": 0,
+              "random_seed": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "holiday"
+        ],
+        "cv_folds": [
+          126.69463039887326,
+          432.29661189828386,
+          489.79613806774705,
+          351.69424514242553
+        ],
+        "cv_mean": 350.1204063768324,
+        "cv_std": 138.00705880235753,
+        "validation": {
+          "RMSE": 256.39001351908394,
+          "MAE": 177.54588465860797,
+          "R2": 0.8585372888442402
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 264.5141856912191
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 242.65779373530424
+          }
+        }
+      },
+      "C3": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 500,
+              "learning_rate": 0.05,
+              "depth": 6,
+              "loss_function": "RMSE",
+              "allow_writing_files": false,
+              "verbose": 0,
+              "random_seed": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          123.58213655829364,
+          415.733699426768,
+          465.76715528623157,
+          355.0753983108142
+        ],
+        "cv_mean": 340.0395973955268,
+        "cv_std": 130.97416115091457,
+        "validation": {
+          "RMSE": 240.75995053947145,
+          "MAE": 172.16318866545893,
+          "R2": 0.8752592768257879
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 245.23320463469517
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 233.33429225971955
+          }
+        }
+      },
+      "C3 без сезона": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true,
+          "include_seasons": false
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": false,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 500,
+              "learning_rate": 0.05,
+              "depth": 6,
+              "loss_function": "RMSE",
+              "allow_writing_files": false,
+              "verbose": 0,
+              "random_seed": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "day_type"
+        ],
+        "cv_folds": [
+          123.58213655829364,
+          415.0296551673016,
+          410.2043114794431,
+          347.56755399247487
+        ],
+        "cv_mean": 324.0959142993783,
+        "cv_std": 118.78583062284623,
+        "validation": {
+          "RMSE": 226.7029946684752,
+          "MAE": 157.8396748933338,
+          "R2": 0.8894002155073392
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 225.96997297750409
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 227.88502689990196
+          }
+        }
+      },
+      "C3 + Heat Index": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true,
+          "heat_index_excess": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": true,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 500,
+              "learning_rate": 0.05,
+              "depth": 6,
+              "loss_function": "RMSE",
+              "allow_writing_files": false,
+              "verbose": 0,
+              "random_seed": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "heat_index_excess",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          123.58213655829364,
+          415.733699426768,
+          465.76715528623157,
+          336.236523641336
+        ],
+        "cv_mean": 335.32987872815727,
+        "cv_std": 130.68720845769062,
+        "validation": {
+          "RMSE": 229.89789379321957,
+          "MAE": 160.3850185758837,
+          "R2": 0.8862609093690327
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 230.56521038972022
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 228.81313419371799
+          }
+        }
+      },
+      "C3 + VPD и T × радиация": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true,
+          "vapor_pressure_deficit": true,
+          "temperature_solar": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": true,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": true,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 500,
+              "learning_rate": 0.05,
+              "depth": 6,
+              "loss_function": "RMSE",
+              "allow_writing_files": false,
+              "verbose": 0,
+              "random_seed": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "vapor_pressure_deficit",
+          "temperature_solar",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          124.05317932811568,
+          382.02053447715423,
+          441.6781902545682,
+          364.626641435443
+        ],
+        "cv_mean": 328.09463637382026,
+        "cv_std": 121.21956296900726,
+        "validation": {
+          "RMSE": 239.6646322651026,
+          "MAE": 169.6359294529014,
+          "R2": 0.8763916910655553
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 246.31490634603375
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 228.48523090633307
+          }
+        }
+      },
+      "C3 без сезона + VPD и T × радиация": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true,
+          "include_seasons": false,
+          "vapor_pressure_deficit": true,
+          "temperature_solar": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": true,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": true,
+            "include_seasons": false,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 500,
+              "learning_rate": 0.05,
+              "depth": 6,
+              "loss_function": "RMSE",
+              "allow_writing_files": false,
+              "verbose": 0,
+              "random_seed": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "vapor_pressure_deficit",
+          "temperature_solar",
+          "day_type"
+        ],
+        "cv_folds": [
+          124.05317932811568,
+          386.9601638541215,
+          381.24286815384403,
+          370.0836821881087
+        ],
+        "cv_mean": 315.58497338104746,
+        "cv_std": 110.74736380139571,
+        "validation": {
+          "RMSE": 229.94728883864636,
+          "MAE": 157.53297285748738,
+          "R2": 0.8862120289638803
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 230.9248480622832
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 228.3553841550984
+          }
+        }
+      }
+    },
+    "lightgbm": {
+      "База": {
+        "flags": {},
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": false,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": false,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "lightgbm",
+            "params": {
+              "n_estimators": 500,
+              "learning_rate": 0.05,
+              "num_leaves": 31,
+              "subsample": 0.8,
+              "subsample_freq": 1,
+              "colsample_bytree": 0.8,
+              "n_jobs": -1,
+              "verbosity": -1,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "holiday"
+        ],
+        "cv_folds": [
+          128.55118957510754,
+          474.94058955276137,
+          506.86017533337963,
+          318.1372622155842
+        ],
+        "cv_mean": 357.1223041692082,
+        "cv_std": 150.05596152303787,
+        "validation": {
+          "RMSE": 247.30145020028795,
+          "MAE": 167.22883576069083,
+          "R2": 0.8683887260766598
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 250.06210849415908
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 242.7643524263895
+          }
+        }
+      },
+      "Праздники + тип дня": {
+        "flags": {
+          "correct_holidays": true,
+          "day_type": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": false,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "lightgbm",
+            "params": {
+              "n_estimators": 500,
+              "learning_rate": 0.05,
+              "num_leaves": 31,
+              "subsample": 0.8,
+              "subsample_freq": 1,
+              "colsample_bytree": 0.8,
+              "n_jobs": -1,
+              "verbosity": -1,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          126.7481444342912,
+          486.49936489749086,
+          482.1952366485535,
+          315.4673064260349
+        ],
+        "cv_mean": 352.7275131015926,
+        "cv_std": 147.5735391576971,
+        "validation": {
+          "RMSE": 236.37094410940065,
+          "MAE": 163.2315344955317,
+          "R2": 0.8797658198553326
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 231.6444784103198
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 243.83060421083215
+          }
+        }
+      },
+      "L1": {
+        "flags": {
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "lightgbm",
+            "params": {
+              "n_estimators": 500,
+              "learning_rate": 0.05,
+              "num_leaves": 31,
+              "subsample": 0.8,
+              "subsample_freq": 1,
+              "colsample_bytree": 0.8,
+              "n_jobs": -1,
+              "verbosity": -1,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          125.38784346350307,
+          486.3305186072313,
+          505.7457100063674,
+          314.006468302411
+        ],
+        "cv_mean": 357.8676350948782,
+        "cv_std": 153.5751387344324,
+        "validation": {
+          "RMSE": 237.1204224501797,
+          "MAE": 163.5234360044886,
+          "R2": 0.8790021407328751
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 233.49418094132392
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 242.87784854104393
+          }
+        }
+      }
+    },
+    "xgboost": {
+      "База": {
+        "flags": {},
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": false,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": false,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "xgboost",
+            "params": {
+              "n_estimators": 500,
+              "learning_rate": 0.05,
+              "max_depth": 6,
+              "subsample": 0.8,
+              "colsample_bytree": 0.8,
+              "objective": "reg:squarederror",
+              "eval_metric": "rmse",
+              "tree_method": "hist",
+              "n_jobs": -1,
+              "verbosity": 0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "holiday"
+        ],
+        "cv_folds": [
+          125.66592927778794,
+          380.8149156742682,
+          448.6212384907785,
+          362.0516408262777
+        ],
+        "cv_mean": 329.2884310672781,
+        "cv_std": 121.89221539156198,
+        "validation": {
+          "RMSE": 253.85643549799954,
+          "MAE": 175.8255157470703,
+          "R2": 0.8613193035125732
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 255.2109038986187
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 251.647594303522
+          }
+        }
+      },
+      "X1": {
+        "flags": {
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "xgboost",
+            "params": {
+              "n_estimators": 500,
+              "learning_rate": 0.05,
+              "max_depth": 6,
+              "subsample": 0.8,
+              "colsample_bytree": 0.8,
+              "objective": "reg:squarederror",
+              "eval_metric": "rmse",
+              "tree_method": "hist",
+              "n_jobs": -1,
+              "verbosity": 0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          125.01889310345257,
+          386.6468632680214,
+          441.56318559748615,
+          359.3335519576484
+        ],
+        "cv_mean": 328.14062348165214,
+        "cv_std": 120.95360043173888,
+        "validation": {
+          "RMSE": 239.74084315151643,
+          "MAE": 166.9910430908203,
+          "R2": 0.8763130903244019
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 231.14272849799968
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 253.04552764769426
+          }
+        }
+      },
+      "X3": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "xgboost",
+            "params": {
+              "n_estimators": 500,
+              "learning_rate": 0.05,
+              "max_depth": 6,
+              "subsample": 0.8,
+              "colsample_bytree": 0.8,
+              "objective": "reg:squarederror",
+              "eval_metric": "rmse",
+              "tree_method": "hist",
+              "n_jobs": -1,
+              "verbosity": 0,
+              "random_state": 42
+            }
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          125.5079795458739,
+          378.90539304026805,
+          417.1318549032188,
+          377.73078624200065
+        ],
+        "cv_mean": 324.81900343284036,
+        "cv_std": 116.15887943919019,
+        "validation": {
+          "RMSE": 243.02674749911787,
+          "MAE": 170.2706756591797,
+          "R2": 0.8728992938995361
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 234.60161544360687
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 256.0829638515612
+          }
+        }
+      }
+    },
+    "random_forest": {
+      "База": {
+        "flags": {},
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": false,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": false,
+            "day_type": false,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "random_forest",
+            "params": {}
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "holiday"
+        ],
+        "cv_folds": [
+          129.57055455610652,
+          382.85005433452324,
+          437.50755316308914,
+          403.39436304483564
+        ],
+        "cv_mean": 338.3306312746386,
+        "cv_std": 122.0984230940805,
+        "validation": {
+          "RMSE": 274.52028606173224,
+          "MAE": 187.06814273430783,
+          "R2": 0.8378232278859686
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 278.0801863848003
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 268.65546676924333
+          }
+        }
+      },
+      "Праздники + тип дня": {
+        "flags": {
+          "correct_holidays": true,
+          "day_type": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": false,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "random_forest",
+            "params": {}
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          126.18886717345448,
+          380.7688059743405,
+          431.38546162355135,
+          391.4069358399286
+        ],
+        "cv_mean": 332.4375176528187,
+        "cv_std": 120.56378721732587,
+        "validation": {
+          "RMSE": 259.46292512355507,
+          "MAE": 174.32732588134135,
+          "R2": 0.8551260216080163
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 256.89514146666806
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 263.56806439028503
+          }
+        }
+      },
+      "Календарь + флаги осадков": {
+        "flags": {
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": false,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "random_forest",
+            "params": {}
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          126.36058967439904,
+          379.7152940849322,
+          428.88421614614447,
+          397.18708704107064
+        ],
+        "cv_mean": 333.0367967366366,
+        "cv_std": 120.61915709572528,
+        "validation": {
+          "RMSE": 256.9925674781996,
+          "MAE": 172.86914015477214,
+          "R2": 0.8578715914759892
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 254.68599764463846
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 260.6844752761468
+          }
+        }
+      },
+      "Календарь + осадки + пики": {
+        "flags": {
+          "hour_peak_distance": true,
+          "precipitation_flags": true,
+          "correct_holidays": true,
+          "day_type": true
+        },
+        "config": {
+          "dataset": "joebeachcapital/seoul-bike-sharing/versions/1",
+          "data_path": null,
+          "target": "rented_bike_count",
+          "random_state": 42,
+          "clip_negative": true,
+          "evaluate_test": false,
+          "split": {
+            "train_frac": 0.7,
+            "val_frac": 0.15,
+            "keep_non_functioning": false,
+            "cv_splits": 4,
+            "cv_gap": 24
+          },
+          "features": {
+            "day_of_week": true,
+            "month": true,
+            "is_weekend": true,
+            "hour_cyclic": true,
+            "hour_peak_distance": true,
+            "precipitation_flags": true,
+            "log_precipitation": false,
+            "drop_dew_point": false,
+            "restore_humidity": false,
+            "correct_holidays": true,
+            "day_type": true,
+            "month_cyclic": false,
+            "dew_point_deficit": false,
+            "vapor_pressure_deficit": false,
+            "apparent_temperature": false,
+            "apparent_temperature_wind": true,
+            "wind_chill_deficit": false,
+            "heat_index_excess": false,
+            "temperature_solar": false,
+            "include_seasons": true,
+            "season_warmth": false,
+            "transition_season": false,
+            "season_similarity": false,
+            "daylight_hours": false,
+            "season_progress": false,
+            "solar_elevation": false,
+            "is_daylight": false,
+            "hours_since_sunrise": false,
+            "hours_to_sunset": false,
+            "daylight_change": false
+          },
+          "model": {
+            "name": "random_forest",
+            "params": {}
+          },
+          "tuning": {
+            "method": "none",
+            "param_distributions": {},
+            "n_iter": 10,
+            "scoring": "neg_root_mean_squared_error"
+          },
+          "evaluate_all_hours": true,
+          "numeric_scaler": null
+        },
+        "inputs": [
+          "hour",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "visibility",
+          "dew_point_temp",
+          "solar_radiation",
+          "rainfall",
+          "snowfall",
+          "has_rain",
+          "has_snow",
+          "day_of_week",
+          "month",
+          "hour_sin",
+          "hour_cos",
+          "hour_dist_to_8",
+          "hour_dist_to_18",
+          "hour_dist_to_peak",
+          "seasons",
+          "day_type"
+        ],
+        "cv_folds": [
+          124.02293875231253,
+          376.30885805041044,
+          423.49549449373916,
+          387.68521345734916
+        ],
+        "cv_mean": 327.8781261884528,
+        "cv_std": 118.97693268290169,
+        "validation": {
+          "RMSE": 249.81589415659445,
+          "MAE": 170.90559759243337,
+          "R2": 0.8656987981564489
+        },
+        "validation_by_season": {
+          "Autumn": {
+            "rows": 719,
+            "RMSE": 247.85013661350362
+          },
+          "Summer": {
+            "rows": 444,
+            "RMSE": 252.96678646514943
+          }
+        }
+      }
+    }
+  },
+  "knn": {
+    "source_commit": "89c038bae74f52ed2d735add6190c75057d7a6a9",
+    "inputs": [
+      "hour",
+      "temperature",
+      "humidity",
+      "wind_speed",
+      "visibility",
+      "dew_point_temp",
+      "solar_radiation",
+      "rainfall",
+      "snowfall",
+      "day_of_week",
+      "month",
+      "is_weekend",
+      "hour_sin",
+      "hour_cos",
+      "seasons",
+      "holiday"
+    ],
+    "model": {
+      "name": "knn",
+      "params": {
+        "n_neighbors": 10,
+        "weights": "uniform",
+        "metric": "euclidean"
+      }
+    },
+    "cv_mean": 439.5921746544064,
+    "cv_std": 168.3514339456522,
+    "cv_folds": [
+      154.82165086738559,
+      477.1364729636971,
+      575.5461222672844,
+      550.8644525192583
+    ],
+    "validation": {
+      "RMSE": 409.3350193593833,
+      "MAE": 280.70318142734305,
+      "R2": 0.6394233757688864
+    },
+    "validation_by_season": {
+      "Autumn": {
+        "rows": 719,
+        "RMSE": 410.8489496346015
+      },
+      "Summer": {
+        "rows": 444,
+        "RMSE": 406.8714599906892
+      }
+    }
+  },
+  "selected": {
+    "ridge": {
+      "variant": "R3 + T × радиация",
+      "description": "R3 + температура × радиация",
+      "rationale": "Выигрыш в трёх фолдах против R3",
+      "config_path": "configs/fe_selected/ridge.json"
+    },
+    "catboost": {
+      "variant": "C3 без сезона",
+      "description": "C3 без категории сезона",
+      "rationale": "Меньше ошибка на F4 и осенью, чем с погодной парой",
+      "config_path": "configs/fe_selected/catboost.json"
+    },
+    "lightgbm": {
+      "variant": "Праздники + тип дня",
+      "description": "Коррекция праздников и тип дня",
+      "rationale": "Лучше L1 по CV и Validation",
+      "config_path": "configs/fe_selected/lightgbm.json"
+    },
+    "xgboost": {
+      "variant": "X1",
+      "description": "Праздники, тип дня, флаги осадков",
+      "rationale": "Лучше X3 на F4 и осенью",
+      "config_path": "configs/fe_selected/xgboost.json"
+    },
+    "random_forest": {
+      "variant": "Календарь + осадки + пики",
+      "description": "Праздники, тип дня, флаги осадков, расстояния до пиков",
+      "rationale": "Выигрыш во всех фолдах против календаря",
+      "config_path": "configs/fe_selected/random_forest.json"
+    }
+  }
+}
