@@ -9,7 +9,13 @@ wheels/
 # Virtual environments
 .venv
 
+# IDE
+.idea/
+
 # logs
 *.log
 # other files
 /md/
+.ipynb_checkpoints/
+/runs/
+catboost_info/
