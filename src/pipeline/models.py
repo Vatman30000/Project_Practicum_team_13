@@ -10,6 +10,7 @@ from .preprocess import build_preprocessor
 from .validation import clip_predictions
 
 FAMILY_BY_MODEL: dict[str, str] = {
+    "dummy": "dummy",
     "linear": "linear",
     "ridge": "linear",
     "lasso": "linear",
@@ -21,6 +22,7 @@ FAMILY_BY_MODEL: dict[str, str] = {
 }
 
 _DEFAULTS: dict[str, dict] = {
+    "dummy": {"strategy": "mean"},
     "linear": {},
     "ridge": {"alpha": 1.0},
     "lasso": {"alpha": 1.0},
@@ -81,7 +83,11 @@ def _make_estimator(
     random_state: int,
 ):
     """Создаёт оценщик (estimator) по имени модели."""
-    if model_name == "linear":
+    if model_name == "dummy":
+        from sklearn.dummy import DummyRegressor
+
+        cls = DummyRegressor
+    elif model_name == "linear":
         from sklearn.linear_model import LinearRegression
 
         cls = LinearRegression
@@ -124,7 +130,7 @@ def effective_model_params(model_name: str, params: dict, random_state: int) -> 
     if model_name == "catboost":
         if "random_state" not in params:
             seed["random_seed"] = random_state
-    elif model_name != "linear":
+    elif model_name not in {"dummy", "linear"}:
         seed["random_state"] = random_state
     return {**_DEFAULTS[model_name], **seed, **params}
 
@@ -199,6 +205,7 @@ def build_pipeline(
     random_state: int = 42,
     *,
     clip_negative: bool = False,
+    numeric_scaler: str | None = None,
 ) -> Pipeline:
     """Собирает полный пайплайн (предобработка + модель)."""
     if model_name not in FAMILY_BY_MODEL:
@@ -220,7 +227,7 @@ def build_pipeline(
         # CatBoost копирует get_params(). Кортеж имён совместим со sklearn.clone.
         model_params = {**model_params, "cat_features": tuple(cat_cols)}
 
-    preprocessor = build_preprocessor(family, num_cols, cat_cols)
+    preprocessor = build_preprocessor(family, num_cols, cat_cols, numeric_scaler=numeric_scaler)
     estimator = _make_estimator(model_name, model_params, random_state)
 
     return RegressionPipeline(
