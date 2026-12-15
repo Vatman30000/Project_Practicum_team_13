@@ -98,6 +98,7 @@ class PipelineConfig:
     model: ModelConfig = field(default_factory=ModelConfig)
     tuning: TuningConfig = field(default_factory=TuningConfig)
     evaluate_all_hours: bool = False
+    numeric_scaler: str | None = None  # None сохраняет предобработку семейства.
 
     @classmethod
     def from_dict(cls, data: dict) -> "PipelineConfig":

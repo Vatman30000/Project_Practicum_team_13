@@ -107,7 +107,8 @@ def run(
     """Выполняет прогон и возвращает метрики и сведения для его воспроизведения."""
     cfg = deepcopy(cfg)
     keep_non_functioning = cfg.split.keep_non_functioning
-    num_cols, cat_cols = feature_groups(cfg.features, target=cfg.target)
+    use_features = cfg.model.name != "dummy"
+    num_cols, cat_cols = feature_groups(cfg.features, target=cfg.target) if use_features else ([], [])
     cols = num_cols + cat_cols
     pipeline = build_pipeline(
         cfg.model.name,
@@ -116,6 +117,7 @@ def run(
         cat_cols=cat_cols,
         random_state=cfg.random_state,
         clip_negative=cfg.clip_negative,
+        numeric_scaler=cfg.numeric_scaler,
     )
 
     cv = make_time_series_cv(cfg.split)
@@ -159,8 +161,9 @@ def run(
         "cv_folds": folds,
     }
     print(f"Сплит (train/val/test): {len(train_df)} / {len(val_df)} / {len(test_df)}")
-    train_df = add_features(train_df, cfg.features)
-    val_df = add_features(val_df, cfg.features)
+    if use_features:
+        train_df = add_features(train_df, cfg.features)
+        val_df = add_features(val_df, cfg.features)
     X_train, y_train = train_df[cols], train_df[cfg.target]
     X_val, y_val = val_df[cols], val_df[cfg.target]
 
@@ -197,7 +200,8 @@ def run(
         }
 
     if cfg.evaluate_test:
-        test_df = add_features(test_df, cfg.features)
+        if use_features:
+            test_df = add_features(test_df, cfg.features)
         test_predictions = pd.Series(pipeline.predict(test_df[cols]), index=test_df.index)
         selected["test_metrics"] = regression_metrics(
             test_df[cfg.target], test_predictions, clip_negative=False

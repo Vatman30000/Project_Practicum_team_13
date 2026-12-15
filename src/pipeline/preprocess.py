@@ -3,7 +3,13 @@ from __future__ import annotations
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import (
+    FunctionTransformer,
+    MinMaxScaler,
+    OneHotEncoder,
+    RobustScaler,
+    StandardScaler,
+)
 from sklearn.utils.validation import check_is_fitted
 
 from .config import CATEGORY_LEVELS
@@ -11,7 +17,12 @@ from .data import _validate_values
 
 _OHE_FAMILIES = {"linear", "tree", "xgb", "lgb"}
 
-_SCALED_FAMILIES = {"linear"}
+_NUMERIC_SCALERS = {
+    "standard": StandardScaler,
+    "minmax": MinMaxScaler,
+    "robust": RobustScaler,
+    "none": None,
+}
 
 
 class _InputColumns(TransformerMixin, BaseEstimator):
@@ -40,8 +51,19 @@ def build_preprocessor(
     family: str,
     num_cols: list[str],
     cat_cols: list[str],
+    *,
+    numeric_scaler: str | None = None,
 ) -> object:
     """Возвращает трансформер признаков для заданного семейства модели."""
+    if numeric_scaler is not None:
+        if not isinstance(numeric_scaler, str) or numeric_scaler not in _NUMERIC_SCALERS:
+            choices = ", ".join(_NUMERIC_SCALERS)
+            raise ValueError(f"Недопустимый numeric_scaler: {numeric_scaler!r}. Доступны: {choices}")
+        if family != "linear":
+            raise ValueError("numeric_scaler можно задавать только для линейных моделей")
+
+    if family == "dummy":
+        return "passthrough"
     if family not in _OHE_FAMILIES and family != "catboost":
         raise ValueError(f"Неизвестное семейство предобработки: {family!r}")
 
@@ -53,11 +75,9 @@ def build_preprocessor(
 
     categories = [CATEGORY_LEVELS[col] for col in cat_cols]
 
-    num_transform: object
-    if family in _SCALED_FAMILIES:
-        num_transform = StandardScaler()
-    else:
-        num_transform = "passthrough"
+    scaler_name = numeric_scaler or ("standard" if family == "linear" else "none")
+    scaler_class = _NUMERIC_SCALERS[scaler_name]
+    num_transform = scaler_class() if scaler_class is not None else "passthrough"
 
     cat_kwargs = dict(categories=categories, sparse_output=False)
     if family == "linear":
