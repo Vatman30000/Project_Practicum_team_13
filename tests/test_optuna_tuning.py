@@ -182,6 +182,16 @@ def test_reference_guard_resolves_symlinks(tmp_path, monkeypatch):
     assert exc.value.code == 2
 
 
+def test_explicit_checkout_cannot_override_saved_pin(tmp_path):
+    from src.notebook_ui.optuna import read_pin
+
+    pin = tmp_path / "pin"
+    pin.write_text("a" * 40)
+    assert read_pin(pin, "") == "a" * 40
+    with pytest.raises(ValueError, match="RUN_NAME"):
+        read_pin(pin, "b" * 40)
+
+
 def test_auto_without_cache_does_not_start_first_model(monkeypatch, tmp_path, capsys):
     import src.pipeline.optuna_tuning as tuning
 
