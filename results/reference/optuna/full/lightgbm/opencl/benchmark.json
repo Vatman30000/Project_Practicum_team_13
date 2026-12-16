@@ -1,0 +1,28 @@
+{
+  "model": "lightgbm",
+  "device": {
+    "requested": "auto",
+    "nvidia": "Tesla T4, 580.82.07",
+    "attempts": [
+      "cuda: CUDA Tree Learner was not enabled in this build.\nPlease recompile with CMake option -DUSE_CUDA=1 (NVIDIA GPUs) or -DUSE_ROCM=1 (AMD GPUs)"
+    ]
+  },
+  "results": {
+    "cpu": {
+      "seconds": 0.060447979999992185,
+      "rmse": 138.4565049043145,
+      "trees": 50
+    },
+    "opencl": {
+      "seconds": 0.43322267800004965,
+      "rmse": 138.85937579004852,
+      "trees": 50
+    }
+  },
+  "threads": 2,
+  "dataset_sha256": "373339b71a8935d69e9af0abf26a70744632119862eeb3919efb389a7b749c60",
+  "code": {
+    "commit": "fb211494ead8ff8c988776a6e7f541df134b5d14",
+    "pipeline_sha256": "2b0e22829d454a6ae1caa0a019eb3a8b5fb46ee4d856844ee2845bfb1c09f6e2"
+  }
+}
