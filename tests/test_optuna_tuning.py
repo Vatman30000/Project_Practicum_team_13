@@ -224,3 +224,33 @@ def test_study_log_keeps_startup_and_appends_on_resume(tmp_path):
     assert "first startup\nfirst result\n" in text
     assert "resumed startup\nresumed result\n" in text
     assert text.replace("\n--- запуск ---\n", "") == terminal.getvalue()
+
+
+def test_restore_custom_study_outside_last_run_index(tmp_path):
+    import json
+    from src.notebook_ui.optuna import read_studies, restore_settings
+    from src.pipeline.optuna_spaces import effective_space
+
+    base = tmp_path / "full/catboost/cpu"
+    custom = base / "space-example"
+    edit = {"catboost": {"bootstrap_type": {"choices": ["Bayesian"]}, "depth": {"high": 6}}}
+    report = {
+        "model": "catboost", "completed_search": 20,
+        "manifest": {
+            "backend": "cpu", "profile": "full", "threads": 2, "code": {"commit": "a" * 40},
+            "space": effective_space("catboost", "cpu", False, edit),
+        },
+        "counts": {"COMPLETE": 21}, "best": {"cv_rmse": 297.5}, "device_probe": {"requested": "auto"},
+    }
+    custom.mkdir(parents=True)
+    (custom / "report.json").write_text(json.dumps(report))
+    default = report | {"manifest": report["manifest"] | {"space": space_for("catboost", "cpu")}}
+    (base / "report.json").write_text(json.dumps(default))
+    (tmp_path / "run_index.json").write_text('["full/catboost/cpu"]')
+    (custom / "launch_settings.json").write_text('{"repository":"repo","branch":"branch","verbose":2}')
+    found = dict(read_studies(tmp_path))
+    assert set(found) == {base, custom}
+    settings = restore_settings(custom, found[custom], "saved-run")
+    assert settings.spaces == edit and settings.trials == 20
+    assert (settings.device, settings.commit, settings.run_name) == ("cpu", "a" * 40, "saved-run")
+    assert (settings.repository, settings.branch, settings.verbose) == ("repo", "branch", 2)

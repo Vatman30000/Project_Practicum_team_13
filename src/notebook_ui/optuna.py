@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from html import escape
 from hashlib import sha256
 from pathlib import Path
@@ -16,8 +16,9 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from time import monotonic
 
-from src.pipeline.optuna_spaces import MODELS, normalize_spaces, space_for
+from src.pipeline.optuna_spaces import MODELS, effective_space, normalize_spaces, space_for
 
 REPOSITORY = "https://github.com/Vatman30000/Project_Practicum_team_13.git"
 BRANCH = "feat/alexandr-optuna"
@@ -41,6 +42,7 @@ class Settings:
     run_name: str
     legacy: bool
     spaces: dict
+    xgboost_full: bool = False
 
     def validate(self):
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", self.run_name):
@@ -60,7 +62,7 @@ class Settings:
 
     @property
     def gpu_wheel(self):
-        return self.has_xgboost and self.device != "cpu" and self.install_gpu_xgboost
+        return self.has_xgboost and (self.xgboost_full or (self.device != "cpu" and self.install_gpu_xgboost))
 
 
 def read_pin(pin, explicit):
@@ -142,7 +144,64 @@ def _mount_drive(colab):
         drive.mount("/content/drive")
 
 
-def run_action(project, colab, settings, action, emit=print):
+def read_studies(output):
+    """Lists every published report, including studies absent from the last run index."""
+    return [
+        (path.parent, json.loads(path.read_text(encoding="utf-8")))
+        for path in sorted(output.glob("**/report.json"))
+        if path.resolve().is_relative_to(output.resolve())
+    ]
+
+
+def restore_settings(folder, report, run_name, project=None):
+    manifest = report["manifest"]
+    model, backend = report["model"], manifest["backend"]
+    smoke = manifest["profile"] == "smoke"
+    commit = manifest["code"]["commit"]
+    previous = folder / "launch_settings.json"
+    saved = json.loads(previous.read_text(encoding="utf-8")) if previous.is_file() else {}
+    actual = manifest["space"]
+    editable = {"choices", "low", "high", "step"}
+    overrides = {} if smoke else normalize_spaces({
+        model: {name: {key: value for key, value in spec.items() if key in editable}
+                for name, spec in actual.items()}
+    })
+    if effective_space(model, backend, smoke, overrides) != actual:
+        raise ValueError("Сохранённое пространство нельзя точно восстановить в этой версии редактора.")
+    packages = manifest.get("environment", {}).get("packages", {})
+    legacy = saved.get("legacy", commit == LEGACY_COMMIT)
+    if "legacy" not in saved and project is not None:
+        source = subprocess.run(
+            ["git", "-C", str(project), "show", f"{commit}:src/pipeline/optuna_tuning.py"],
+            text=True, capture_output=True, check=False,
+        )
+        if source.returncode == 0:
+            legacy = "--spaces" not in source.stdout
+    return Settings(
+        model=model, trials=max(1, report["completed_search"]), threads=manifest["threads"],
+        # A saved auto choice is pinned to its effective device. Its benchmark may be gone in a new runtime.
+        device="cpu" if backend == "cpu" else "gpu", verbose=saved.get("verbose", 1), smoke=smoke,
+        benchmark_first=saved.get("benchmark_first", False),
+        install_gpu_xgboost=backend != "cpu" and model == "xgboost" and "xgboost" in packages,
+        repository=saved.get("repository", REPOSITORY), branch=saved.get("branch", BRANCH),
+        commit=commit, run_name=run_name, legacy=legacy,
+        spaces=overrides, xgboost_full=backend == "cpu" and model == "xgboost" and "xgboost" in packages,
+    )
+
+
+def _save_launch(folder, settings, commit):
+    data = asdict(settings) | {"commit": commit}
+    with tempfile.NamedTemporaryFile(dir=folder, delete=False, mode="w", encoding="utf-8") as file:
+        path = Path(file.name)
+        file.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    try:
+        path.replace(folder / "launch_settings.json")
+    finally:
+        path.unlink(missing_ok=True)
+
+
+
+def run_action(project, colab, settings, action, emit=print, *, expected_backend=None):
     settings.validate()
     benchmarking = action == "benchmark"
     if colab and settings.device == "gpu" and settings.has_xgboost and not settings.gpu_wheel:
@@ -234,12 +293,77 @@ def run_action(project, colab, settings, action, emit=print):
         args += ["--smoke"]
     if not settings.legacy:
         args += ["--verbose", settings.verbose, "--benchmark-dir", runtime / "benchmarks" / settings.run_name]
+    if expected_backend and not benchmarking:
+        if "--expected-backend" in help_text:
+            args += ["--expected-backend", expected_backend]
+        elif expected_backend != "cpu":
+            # Use the pinned worker as-is, with a guard around its existing device probe.
+            guard = (
+                "from src.pipeline import optuna_tuning as worker\n"
+                "import sys\n"
+                "expected = sys.argv.pop(1)\n"
+                "probe = worker.choose_backend\n"
+                "def check(*args, **kwargs):\n"
+                "    result = probe(*args, **kwargs)\n"
+                "    if result[0] != expected:\n"
+                "        raise ValueError(f'Для продолжения нужен backend {expected}, доступен {result[0]}')\n"
+                "    return result\n"
+                "worker.choose_backend = check\n"
+                "worker.main()\n"
+            )
+            args[2:4] = ["-c", guard, expected_backend]
+
+    index = output / ("benchmark_index.json" if benchmarking else "run_index.json")
+    historical_log = settings.verbose == 2 and "--expected-backend" not in help_text
+    logs = {}
+    selected_model = None
+    historical_folders = {}
+    prefix = []
+    models_pattern = "|".join(MODELS)
+
+    def stream(line):
+        nonlocal selected_model
+        if historical_log:
+            match = re.match(rf"^(?:\[\d+/\d+ · ({models_pattern})(?=[/\]])|({models_pattern}): (?:cpu|cuda|opencl),)", line)
+            if match:
+                selected_model = match.group(1) or match.group(2)
+            if selected_model:
+                logs.setdefault(selected_model, []).append(line)
+                if match and "] Завершено " in line and " · " in line:
+                    folder = Path(line.rsplit(" · ", 1)[-1])
+                    if folder.is_dir() and folder.resolve().is_relative_to(output.resolve()):
+                        historical_folders[selected_model] = folder
+            else:
+                prefix.append(line)
+        emit(line)
+
+    def append_history(folder, model):
+        with (folder / "run.log").open("a", encoding="utf-8") as file:
+            file.write("\n--- запуск закреплённого runner ---\n")
+            file.write("\n".join([*prefix, *logs.get(model, [])]) + "\n")
+
     with tempfile.TemporaryDirectory() as temporary:
         if settings.spaces:
             path = Path(temporary) / "spaces.json"
             path.write_text(json.dumps(settings.spaces), encoding="utf-8")
             args += ["--spaces", path]
-        run(*args, cwd=repo)
+        try:
+            command(args, cwd=repo, env=env, emit=stream)
+        except (subprocess.CalledProcessError, KeyboardInterrupt):
+            for model, folder in historical_folders.items():
+                append_history(folder, model)
+            raise
+    if index.is_file():
+        for relative in json.loads(index.read_text(encoding="utf-8")):
+            folder = output / relative
+            if not folder.resolve().is_relative_to(output.resolve()):
+                continue
+            artifact = folder / ("benchmark.json" if benchmarking else "report.json")
+            item = json.loads(artifact.read_text(encoding="utf-8"))
+            if not benchmarking:
+                _save_launch(folder, settings, commit)
+            if historical_log:
+                append_history(folder, item["model"])
     if defer_pin:
         save_pin()
     return output
@@ -254,13 +378,33 @@ def show_controls(project, colab):
             width="100%", min_width="0", display="flex", flex_flow="row wrap", align_items="flex-start"
         ))
 
-    def field(control, basis="10rem"):
+    hints = {
+        "device": "CPU использует процессор. Auto выбирает по совместимому benchmark. GPU требует доступный ускоритель.",
+        "verbose": "0 — итог, 1 — компактный прогресс, 2 — полная история и run.log в каталоге study.",
+        "smoke": "Короткая проверка на CPU. До трёх trials, до двух потоков и исходные диапазоны.",
+        "benchmark_first": "Перед тюнингом измеряет время на одном фолде. Для Auto нужен совместимый benchmark.",
+        "install_gpu_xgboost": "Устанавливает полную сборку XGBoost в Colab для выбранного GPU или Auto.",
+        "legacy": "Запускает ранний CLI из исходного закреплённого коммита с его форматом вывода.",
+        "run_name": "Имя папки запуска. В ней могут храниться несколько study с разными пространствами.",
+        "commit": "SHA кода исследования. При продолжении должен совпадать с сохранённой ревизией.",
+        "import": "Применяет JSON с изменениями к стандартным диапазонам всех моделей.",
+        "export": "Экспортирует отличия от стандартных диапазонов. Полное пространство хранится в отчёте study.",
+        "reset": "Восстанавливает стандартные диапазоны в редакторе.",
+    }
+
+    def hint(key):
+        return widgets.Button(description="?", tooltip=hints[key], layout=widgets.Layout(
+            width="2.25rem", min_width="2.25rem", margin="0 0.3em 0 0"
+        ))
+
+    def field(control, basis="10rem", help_key=None):
         title = control.description
         control.description = ""
         control.tooltip = title
         control.layout = widgets.Layout(width="100%", min_width="0")
         label = widgets.HTML(escape(title), layout=widgets.Layout(min_width="0"))
-        return widgets.VBox([label, control], layout=widgets.Layout(
+        heading = row(label, hint(help_key)) if help_key else label
+        return widgets.VBox([heading, control], layout=widgets.Layout(
             flex=f"1 1 {basis}", min_width="0", max_width="100%", margin="0 0.6em 0.55em 0"
         ))
 
@@ -340,8 +484,21 @@ def show_controls(project, colab):
     review = widgets.HTML()
     confirmation = widgets.VBox([review, row(confirm_button, cancel_button)],
                                 layout=widgets.Layout(display="none", min_width="0"))
-    state = {"results": None, "busy": False}
+    run_picker = widgets.Dropdown(description="RUN_NAME")
+    study_picker = widgets.Dropdown(description="Исследование")
+    study_description = widgets.HTML()
+    restore_button = button("Восстановить настройки", disabled=True)
+    log_button = button("Открыть run.log", disabled=True)
+    picker = widgets.VBox([
+        row(field(run_picker, help_key="run_name")), row(field(study_picker)),
+        study_description, row(restore_button, log_button),
+    ], layout=widgets.Layout(display="none", min_width="0"))
+    state = {"results": None, "study": None, "busy": False}
     pending = None
+    restored = None
+    loading_picker = False
+    catalog = {}
+
 
     def read_spaces():
         return normalize_spaces({
@@ -376,7 +533,16 @@ def show_controls(project, colab):
             return
         cancel()
         status.value = ""
-        settings = Settings(**{key: w.value for key, w in fields.items()}, spaces=read_spaces())
+        values = {key: w.value for key, w in fields.items()}
+        settings = Settings(**values, spaces=read_spaces())
+        expected_backend = None
+        if restored is not None and action == "tune":
+            old, backend = restored
+            if (settings.model, settings.device, settings.commit, settings.run_name, settings.smoke, settings.spaces) == (
+                old.model, old.device, old.commit, old.run_name, old.smoke, old.spaces
+            ):
+                settings = Settings(**values, spaces=settings.spaces, xgboost_full=old.xgboost_full)
+                expected_backend = backend
         settings.validate()
         action_name = "Benchmark" if action == "benchmark" else "Тюнинг"
         if action == "tune" and settings.benchmark_first:
@@ -398,13 +564,15 @@ def show_controls(project, colab):
             details.append("Устройство выбирается по совместимому benchmark")
         if settings.spaces:
             details.append("Изменены диапазоны: " + ", ".join(settings.spaces))
+        if expected_backend:
+            details.append(f"Backend сохранённого study: {expected_backend}")
         if settings.legacy:
             details.append("Исходный runner")
         if colab:
             details.append(wheel)
         review.value = (f"<div style='overflow-wrap:anywhere'><strong>{escape(action_name)}</strong><ul>"
                         + "".join(f"<li>{escape(item)}</li>" for item in details) + "</ul></div>")
-        pending = (action, settings)
+        pending = (action, settings, expected_backend)
         confirmation.layout.display = "flex"
 
     def export():
@@ -413,22 +581,102 @@ def show_controls(project, colab):
         encoded = base64.b64encode(content.encode()).decode()
         download.value = f'<a download="optuna-spaces.json" href="data:application/json;base64,{encoded}">Скачать JSON</a>'
 
-    def load():
-        run_name = fields["run_name"].value
-        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", run_name):
-            raise ValueError("Недопустимый RUN_NAME")
-        _mount_drive(colab)
-        _, path, _ = paths_for(project, colab, run_name)
-        if not path.is_dir():
-            raise ValueError(f"Нет отчётов в {path}")
-        state["results"] = path
+    def describe_study(folder, report):
+        manifest = report["manifest"]
+        space = folder.name if folder.name.startswith("space-") else "default"
+        return (f"{report['model']} · {manifest['backend']} · "
+                f"{report['counts']['COMPLETE']} trials · CV RMSE {report['best']['cv_rmse']:.3f} · "
+                f"{manifest['profile']}/{space}")
+
+    def select_study(change):
+        if loading_picker:
+            return
+        restore_button.disabled = study_picker.value is None
+        log_button.disabled = study_picker.value is None or not (study_picker.value / "run.log").is_file()
+        if study_picker.value is None:
+            study_description.value = ""
+            return
+        folder = study_picker.value
+        _, output, _ = paths_for(project, colab, run_picker.value)
+        state.update(results=output, study=folder)
         reference_button.button_style = ""
         load_button.button_style = "info"
-        status.value = (f"Открыт запуск <strong>{escape(run_name)}</strong>. "
-                        "Выполните ячейки отчёта, чтобы обновить таблицы и графики.")
+        study_description.value = (
+            f"<div style='overflow-wrap:anywhere'>{escape(describe_study(folder, catalog[folder]))}</div>"
+        )
+        status.value = "Исследование выбрано. Выполните ячейки отчёта, чтобы обновить таблицы и графики."
+
+    def select_run(change=None):
+        nonlocal loading_picker, catalog
+        if loading_picker or run_picker.value is None:
+            return
+        _, output, _ = paths_for(project, colab, run_picker.value)
+        catalog = dict(read_studies(output))
+        loading_picker = True
+        try:
+            study_picker.options = [("Выберите исследование", None)] + [
+                (describe_study(folder, report), folder) for folder, report in catalog.items()
+            ]
+            study_picker.value = None
+        finally:
+            loading_picker = False
+        select_study(None)
+        if not catalog:
+            study_description.value = "В выбранной папке пока нет отчётов."
+        elif len(catalog) == 1:
+            study_picker.value = next(iter(catalog))
+
+    def load():
+        nonlocal loading_picker
+        _mount_drive(colab)
+        _, output, _ = paths_for(project, colab, "study-browser")
+        parent = output.parent.parent
+        names = sorted(path.name for path in parent.iterdir() if (path / "results").is_dir()) if parent.is_dir() else []
+        if not names:
+            raise ValueError(f"Нет рабочих RUN_NAME в {parent}")
+        loading_picker = True
+        try:
+            run_picker.options = names
+            current = fields["run_name"].value
+            run_picker.value = current if current in names else names[0]
+        finally:
+            loading_picker = False
+        picker.layout.display = "flex"
+        select_run()
+
+    def from_report():
+        nonlocal restored
+        if (folder := study_picker.value) is None:
+            return
+        report = catalog[folder]
+        settings = restore_settings(folder, report, run_picker.value, project)
+        settings.validate()
+        cancel()
+        if settings.trials > fields["trials"].max:
+            fields["trials"].max = settings.trials
+        if settings.threads > fields["threads"].max:
+            fields["threads"].max = settings.threads
+        for key, widget in fields.items():
+            widget.value = getattr(settings, key)
+        fill_spaces(settings.spaces)
+        restored = (settings, report["manifest"]["backend"])
+        json_editor.value = json.dumps(settings.spaces, ensure_ascii=False, indent=2)
+        download.value = ""
+        status.value = ("Настройки восстановлены. Увеличьте бюджет trials, затем выберите "
+                        "«Тюнинг» и подтвердите запуск.")
+
+    def show_log(text):
+        monitor.value = ("<pre style='max-height:24em;overflow:auto;white-space:pre-wrap;"
+                         "overflow-wrap:anywhere' tabindex='0' aria-label='Полный лог выполнения'>"
+                         + escape(text) + "</pre>")
+
+    def saved_log():
+        if study_picker.value is not None:
+            show_log((study_picker.value / "run.log").read_text(encoding="utf-8"))
 
     def select_reference():
-        state["results"] = None
+        state.update(results=None, study=None)
+        picker.layout.display = "none"
         reference_button.button_style = "info"
         load_button.button_style = ""
         status.value = "Выбран эталон. Выполните ячейки отчёта, чтобы обновить таблицы и графики."
@@ -436,15 +684,27 @@ def show_controls(project, colab):
     def invoke():
         if pending is None or state["busy"]:
             return
-        action, settings = pending
+        action, settings, expected_backend = pending
         cancel()
         state["busy"] = True
         benchmark_button.disabled = tune_button.disabled = True
         try:
-            recent = deque(maxlen=30 if settings.verbose == 2 else 8)
+            recent = deque(maxlen=8)
             summaries = {}
+            history = []
+            refreshed = 0.0
+
+            def render_history():
+                nonlocal refreshed
+                refreshed = monotonic()
+                show_log("\n".join(history))
 
             def stream(line):
+                if settings.verbose == 2:
+                    history.append(line)
+                    if monotonic() - refreshed > 0.35:
+                        render_history()
+                    return
                 if " · ETA " in line and settings.verbose == 1:
                     latest = line
                 else:
@@ -458,9 +718,14 @@ def show_controls(project, colab):
                                  + escape("\n".join(lines)) + "</pre>")
 
             monitor.value = ""
-            path = run_action(project, colab, settings, action, emit=stream)
+            try:
+                path = run_action(project, colab, settings, action, emit=stream, expected_backend=expected_backend)
+            finally:
+                if settings.verbose == 2 and history:
+                    render_history()
             if action == "tune":
-                state["results"] = path
+                current_study = state["study"] if state["results"] == path and expected_backend else None
+                state.update(results=path, study=current_study)
                 reference_button.button_style = ""
                 load_button.button_style = "info"
                 status.value = "Выполните ячейки отчёта для просмотра результатов этого запуска."
@@ -490,21 +755,29 @@ def show_controls(project, colab):
     bind(confirm_button, invoke)
     bind(cancel_button, cancel)
     bind(load_button, load)
+    bind(restore_button, from_report)
+    bind(log_button, saved_log)
     bind(reference_button, select_reference)
+    run_picker.observe(select_run, "value")
+    study_picker.observe(select_study, "value")
 
     spaces = widgets.VBox([
-        accordion, widgets.HTML("JSON пространства поиска"), json_editor,
-        row(import_button, export_button, reset_button), download,
+        accordion, widgets.HTML("JSON пространства поиска содержит отличия от стандартных диапазонов."),
+        json_editor, row(*(widgets.HBox([control, hint(key)]) for control, key in
+                          ((import_button, "import"), (export_button, "export"), (reset_button, "reset")))),
+        download,
     ], layout=widgets.Layout(width="100%", min_width="0"))
-    switches = [fields[key] for key in ("smoke", "benchmark_first", "install_gpu_xgboost", "legacy")]
-    for switch in switches:
+    switches = []
+    for key in ("smoke", "benchmark_first", "install_gpu_xgboost", "legacy"):
+        switch = fields[key]
         switch.indent = False
-        switch.layout = widgets.Layout(width="100%", min_width="0")
+        switch.layout = widgets.Layout(width="auto", min_width="0")
+        switches.append(row(switch, hint(key)))
     advanced = widgets.VBox([
-        row(field(fields["threads"]), field(fields["run_name"], "13rem")),
+        row(field(fields["threads"]), field(fields["run_name"], "13rem", "run_name")),
         *switches,
         row(field(fields["repository"], "20rem")),
-        row(field(fields["branch"], "13rem"), field(fields["commit"], "13rem")),
+        row(field(fields["branch"], "13rem"), field(fields["commit"], "13rem", "commit")),
     ], layout=widgets.Layout(width="100%", min_width="0"))
 
     def closed(title, content):
@@ -514,10 +787,12 @@ def show_controls(project, colab):
         return block
 
     controls = widgets.VBox([
-        row(*(field(fields[key]) for key in ("model", "trials", "device", "verbose"))),
+        row(*(field(fields[key], help_key=key if key in hints else None)
+              for key in ("model", "trials", "device", "verbose"))),
         row(benchmark_button, tune_button),
         confirmation, status,
         row(reference_button, load_button),
+        picker,
         closed("Пространства поиска", spaces),
         closed("Расширенные настройки", advanced),
         monitor,
