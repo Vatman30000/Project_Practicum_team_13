@@ -133,3 +133,63 @@ run_trial(study, storage, 'search', 11, manifest['space'],
     ):
         with pytest.raises(ValueError, match=key):
             open_study(restored, "fixture", manifest | {key: changed})
+
+
+def test_space_edits_are_validated_and_isolated():
+    from src.pipeline.optuna_spaces import effective_space, normalize_spaces
+    from src.pipeline.optuna_tuning import _study_path
+
+    edits = normalize_spaces({
+        "lightgbm": {"max_depth": {"choices": [8, 4]}, "num_leaves": {"low": 8, "step": 2}},
+        "catboost": {"bootstrap_type": {"choices": ["Bayesian"]}, "rsm": {"low": 0.7}},
+    })
+    space = effective_space("lightgbm", "cpu", False, edits)
+    assert space["max_depth"]["choices"] == [4, 8]
+    assert _study_path("full", "lightgbm", "cpu", space, False).name.startswith("space-")
+    assert _study_path("full", "lightgbm", "cpu", space_for("lightgbm", "cpu"), False).name == "cpu"
+    cat = effective_space("catboost", "cuda", False, edits)
+    assert "subsample" not in cat and "rsm" not in cat
+    with pytest.raises(ValueError, match="num_leaves"):
+        normalize_spaces({"lightgbm": {"max_depth": {"choices": [4]}, "num_leaves": {"low": 20}}})
+    with pytest.raises(ValueError, match="rsm"):
+        normalize_spaces({"catboost": {"rsm": {"high": 1.1}}})
+
+
+def test_auto_backend_requires_a_compatible_comparison():
+    from src.pipeline.optuna_device import benchmark_winner
+
+    signature = {"model": "xgboost", "threads": 2, "hardware": {"gpu": "fixture"}}
+    candidate = {
+        "compatibility": signature, "device": {"requested": "auto"}, "tested_backend": "cuda",
+        "results": {"cpu": {"seconds": 1.0}, "cuda": {"seconds": 3.0}},
+    }
+    assert benchmark_winner(candidate, signature) == "cpu"
+    candidate["results"]["cuda"]["seconds"] = 0.5
+    assert benchmark_winner(candidate, signature) == "cuda"
+    assert benchmark_winner(candidate, signature | {"threads": 1}) is None
+    assert benchmark_winner(candidate | {"device": {"requested": "cpu"}}, signature) is None
+    assert benchmark_winner(candidate | {"results": {"cpu": {"seconds": 1.0}}}, signature) is None
+
+
+def test_reference_guard_resolves_symlinks(tmp_path, monkeypatch):
+    from src.pipeline.optuna_tuning import ROOT, main
+
+    link = tmp_path / "alias"
+    link.symlink_to(ROOT / "results/reference/optuna", target_is_directory=True)
+    monkeypatch.setattr(sys, "argv", ["optuna", "--describe", "--output", str(link)])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 2
+
+
+def test_auto_without_cache_does_not_start_first_model(monkeypatch, tmp_path, capsys):
+    import src.pipeline.optuna_tuning as tuning
+
+    monkeypatch.setattr(sys, "argv", ["optuna", "--model", "all", "--device", "auto", "--output", str(tmp_path)])
+    monkeypatch.setattr(tuning, "dataset_with_digest", lambda cfg: type("Data", (), {"attrs": {"dataset": {"sha256": "fixture"}}})())
+    monkeypatch.setattr(tuning, "hardware_signature", lambda include_gpu: {"cpu": "fixture", "gpu": ""})
+    monkeypatch.setattr(tuning, "optimize_model", lambda *args, **kwargs: pytest.fail("Started an unbenchmarked run"))
+    with pytest.raises(SystemExit) as exc:
+        tuning.main()
+    assert exc.value.code == 2
+    assert "--benchmark" in capsys.readouterr().err

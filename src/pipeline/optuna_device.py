@@ -1,6 +1,10 @@
 """Ограничение потоков и выбор проверенного backend для модели."""
 
 import json
+import math
+import os
+import platform
+from pathlib import Path
 import subprocess
 from time import perf_counter
 
@@ -30,6 +34,37 @@ def _nvidia():
         return ""
 
 
+def hardware_signature(include_gpu):
+    cpu = platform.processor() or platform.machine()
+    if Path("/proc/cpuinfo").is_file():
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                cpu = line.partition(":")[2].strip()
+                break
+    cores = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
+    gpu = _nvidia() if include_gpu else ""
+    return {"cpu": cpu, "available_cpus": cores, "gpu": gpu,
+            "visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES") if include_gpu else None}
+
+
+def benchmark_winner(record, signature):
+    if (not record or record.get("compatibility") != signature
+            or record.get("device", {}).get("requested") not in {"auto", "gpu"}):
+        return None
+    results = record.get("results", {})
+    allowed = {"cpu", "cuda", "opencl"} if signature["model"] == "lightgbm" else {"cpu", "cuda"}
+    if "cpu" not in results or set(results) - allowed:
+        return None
+    # A CUDA benchmark needs a result from the accelerator it detected.
+    if record.get("tested_backend", "cpu") not in results:
+        return None
+    times = {key: item.get("seconds") for key, item in results.items()}
+    if any(type(value) not in (int, float) or not math.isfinite(value) or value <= 0 for value in times.values()):
+        return None
+    return min(times, key=lambda key: (times[key], key != "cpu"))
+
+
+
 def _assert_backend(pipeline, model, backend):
     if model == "xgboost" and backend != "cpu":
         booster = pipeline.named_steps["model"].get_booster()
@@ -38,7 +73,7 @@ def _assert_backend(pipeline, model, backend):
             raise RuntimeError(f"XGBoost выбрал {actual} вместо CUDA")
 
 
-def choose_backend(cfg, num, cat, X_train, y_train, device, threads):
+def choose_backend(cfg, num, cat, X_train, y_train, device, threads, *, nvidia=None):
     if device == "cpu" or cfg.model.name == "random_forest":
         reason = "CPU выбран" if device == "cpu" else "Random Forest работает на CPU"
         return "cpu", {"requested": device, "reason": reason}
@@ -47,7 +82,7 @@ def choose_backend(cfg, num, cat, X_train, y_train, device, threads):
     from xgboost.core import XGBoostError
 
     model = cfg.model.name
-    nvidia = _nvidia()
+    nvidia = _nvidia() if nvidia is None else nvidia
     attempts = []
     candidates = ("cuda", "opencl") if model == "lightgbm" else ("cuda",)
     for backend in candidates:

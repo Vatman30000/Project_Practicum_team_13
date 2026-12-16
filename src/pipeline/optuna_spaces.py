@@ -114,3 +114,77 @@ def boundary_hits(params, space):
         if value == low or value == high:
             hits[name] = {"value": value, "edge": "lower" if value == low else "upper", "range": [low, high]}
     return hits
+
+
+def normalize_spaces(overrides):
+    """Проверяет редактируемые поля. Структуру зависимостей задаёт пайплайн."""
+    import math
+
+    if not isinstance(overrides, dict) or set(overrides) - set(MODELS):
+        raise ValueError("JSON пространства должен содержать объект с именами поддерживаемых моделей")
+    normalized = {}
+    for model, edits in overrides.items():
+        template = space_for(model, "cpu")
+        if not isinstance(edits, dict) or set(edits) - set(template):
+            raise ValueError(f"{model}: неизвестный параметр пространства")
+        for name, changes in edits.items():
+            spec = template[name]
+            allowed = {"choices"} if spec["kind"] == "categorical" else {"low", "high"}
+            if spec["kind"] == "int" and not spec.get("log"):
+                allowed.add("step")
+            if not isinstance(changes, dict) or set(changes) - allowed:
+                raise ValueError(f"{model}.{name}: редактируются поля {sorted(allowed)}")
+            if "choices" in changes:
+                choices = changes["choices"]
+                defaults = spec["choices"]
+                if not isinstance(choices, list) or not choices or any(
+                    not any(type(v) is type(d) and v == d for d in defaults) for v in choices
+                ) or len(set(choices)) != len(choices):
+                    raise ValueError(f"{model}.{name}: выберите уникальные значения из {defaults}")
+                spec["choices"] = [value for value in defaults if value in choices]
+            else:
+                for key, value in changes.items():
+                    types = (int,) if spec["kind"] == "int" else (int, float)
+                    if type(value) not in types or not math.isfinite(value):
+                        raise ValueError(f"{model}.{name}.{key}: требуется конечное число нужного типа")
+                    spec[key] = value if spec["kind"] == "int" else float(value)
+        for name, spec in template.items():
+            if spec["kind"] == "categorical":
+                continue
+            low, high = spec["low"], spec["high"]
+            step = spec.get("step", 1)
+            minimum = {
+                "n_estimators": 1, "iterations": 1, "depth": 1, "max_depth": 1,
+                "min_samples_split": 2, "min_samples_leaf": 1, "num_leaves": 2,
+                "min_child_samples": 1,
+            }.get(name, 0)
+            fraction = name in {"subsample", "max_samples", "max_features", "colsample_bytree", "rsm"}
+            invalid = (low > high or low < minimum or step < 1
+                       or (spec.get("log") and low <= 0)
+                       or (fraction and not 0 < low <= high <= 1)
+                       or (model == "catboost" and name == "depth" and high > 16)
+                       or (name == "num_leaves" and high > 131072))
+            ceilings = [high]
+            if cap := spec.get("depth_cap"):
+                ceilings.extend(min(high, 2**depth) for depth in template[cap]["choices"] if depth > 0)
+            if spec["kind"] == "int":
+                invalid |= any(ceiling < low or (ceiling - low) % step for ceiling in ceilings)
+            if invalid:
+                raise ValueError(f"{model}.{name}: недопустимые границы, шаг или зависимость от глубины")
+        default = space_for(model, "cpu")
+        changed = {name: {key: value for key, value in spec.items() if default[name].get(key, 1 if key == "step" else None) != value}
+                   for name, spec in template.items() if spec != default[name]}
+        if changed := {name: values for name, values in changed.items() if values}:
+            normalized[model] = changed
+    return normalized
+
+
+def effective_space(model, backend, smoke, overrides):
+    space = space_for(model, backend, smoke)
+    for name, spec in space.items():
+        spec.update(overrides.get(model, {}).get(name, {}))
+    if model == "catboost":
+        bootstrap = space["bootstrap_type"]["choices"]
+        space = {name: spec for name, spec in space.items()
+                 if not spec.get("when") or spec["when"][1] in bootstrap}
+    return space

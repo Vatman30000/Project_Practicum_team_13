@@ -78,7 +78,7 @@ def snapshot(database: Path, folder: Path):
         temp.unlink(missing_ok=True)
 
 
-def restore(database: Path, folder: Path | None):
+def restore(database: Path, folder: Path | None, *, log=print):
     if database.exists():
         _check_sqlite(database)
         return
@@ -93,13 +93,13 @@ def restore(database: Path, folder: Path | None):
             database.unlink(missing_ok=True)
             warn(f"Снимок пропущен: {candidate.name}: {exc}", stacklevel=2)
         else:
-            print(f"SQLite восстановлена из {candidate.name}", flush=True)
+            log(f"SQLite восстановлена из {candidate.name}")
             return
     if candidates:
         raise RuntimeError(f"Нет валидного снимка SQLite: {folder}")
 
 
-def open_study(database: Path, model: str, manifest: dict):
+def open_study(database: Path, model: str, manifest: dict, *, log=print):
     storage = optuna.storages.RDBStorage(URL.create("sqlite", database=str(database.resolve())).render_as_string())
     study = optuna.create_study(
         storage=storage, study_name=model, direction="minimize", load_if_exists=True,
@@ -114,5 +114,5 @@ def open_study(database: Path, model: str, manifest: dict):
     recovered = study.get_trials(deepcopy=False, states=(TrialState.RUNNING,))
     for trial in recovered:
         study.tell(trial.number, state=TrialState.FAIL)
-        print(f"Прерванный trial {trial.number} помечен FAIL. Кандидат будет рассчитан заново.", flush=True)
+        log(f"Прерванный trial {trial.number} помечен FAIL. Кандидат будет рассчитан заново.")
     return study, storage
