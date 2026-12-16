@@ -91,7 +91,9 @@ def run_importance(root: Path, data_path: str | None = None) -> dict:
             "features": base["features"] | spec["features"],
             "model": manifest["models"][spec["model"]],
         })
-        train, validation, _ = chronological_split(add_features(raw, cfg.features), cfg.split)
+        raw_train, raw_validation, _ = chronological_split(raw, cfg.split)
+        train = add_features(raw_train, cfg.features)
+        validation = add_features(raw_validation, cfg.features)
         for name, frame in (("train", train), ("validation", validation)):
             timestamps = frame["timestamp"]
             actual = {
