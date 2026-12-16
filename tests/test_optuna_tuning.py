@@ -203,3 +203,24 @@ def test_auto_without_cache_does_not_start_first_model(monkeypatch, tmp_path, ca
         tuning.main()
     assert exc.value.code == 2
     assert "--benchmark" in capsys.readouterr().err
+
+
+def test_study_log_keeps_startup_and_appends_on_resume(tmp_path):
+    from contextlib import ExitStack
+    from io import StringIO
+    from src.pipeline.optuna_tuning import StudyLog
+
+    terminal = StringIO()
+    for entry in ("first", "resumed"):
+        with ExitStack() as stack:
+            log = StudyLog(stack)
+            stream = log.stream(terminal)
+            stream.write(f"{entry} startup\n")
+            log.attach(tmp_path)
+            stream.write(f"{entry} result\n")
+            stream.flush()
+    text = (tmp_path / "run.log").read_text()
+    assert text.count("--- запуск ---") == 2
+    assert "first startup\nfirst result\n" in text
+    assert "resumed startup\nresumed result\n" in text
+    assert text.replace("\n--- запуск ---\n", "") == terminal.getvalue()

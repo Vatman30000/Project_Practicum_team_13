@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import csv
 from dataclasses import replace
 from hashlib import sha256
@@ -14,8 +15,10 @@ from pathlib import Path
 import platform
 import sqlite3
 import subprocess
+import sys
 from tempfile import NamedTemporaryFile
 from time import perf_counter
+import traceback
 
 import numpy as np
 import optuna
@@ -305,6 +308,40 @@ def _study_path(profile, model, backend, space, smoke):
     return relative
 
 
+class StudyLog:
+    """Streams the worker log and attaches its startup lines to the resolved study."""
+
+    def __init__(self, stack):
+        self.stack = stack
+        self.pending = []
+        self.file = None
+
+    def stream(self, target):
+        log = self
+
+        class Tee:
+            def write(self, text):
+                if log.file is None:
+                    log.pending.append(text)
+                else:
+                    log.file.write(text)
+                return target.write(text)
+
+            def flush(self):
+                target.flush()
+                if log.file is not None:
+                    log.file.flush()
+
+        return Tee()
+
+    def attach(self, folder):
+        self.file = self.stack.enter_context((folder / "run.log").open("a", encoding="utf-8", buffering=1))
+        self.file.write("\n--- запуск ---\n")
+        self.file.writelines(self.pending)
+        self.pending.clear()
+
+
+
 def _progress(args, ordinal, label, trials):
     def log(message, level=1):
         if args.verbose >= level:
@@ -322,7 +359,7 @@ def _progress(args, ordinal, label, trials):
     return log, update
 
 
-def optimize_model(cfg, raw, *, args, overrides, ordinal, code, environment, resolved=None):
+def optimize_model(cfg, raw, *, args, overrides, ordinal, code, environment, resolved=None, execution_log=None):
     threads, trials, smoke = args.threads, args.trials, args.smoke
     num, cat = _input_columns(cfg)
     cols = num + cat
@@ -338,6 +375,8 @@ def optimize_model(cfg, raw, *, args, overrides, ordinal, code, environment, res
     backend, probe, record = resolved or _backend_for(
         cfg, num, cat, X, y, cv, args, data_digest, code, environment
     )
+    if args.expected_backend and backend != args.expected_backend:
+        raise ValueError(f"{model}: для продолжения нужен backend {args.expected_backend}, доступен {backend}")
     log, update = _progress(args, ordinal, f"{model}/{backend}", trials)
     log(f"{threads} поток(а) · {probe.get('reason', 'backend проверен')}")
     if durations := probe.get("seconds"):
@@ -349,6 +388,8 @@ def optimize_model(cfg, raw, *, args, overrides, ordinal, code, environment, res
         relative = Path(profile) / model / backend
         benchmark_file = args.output / relative / "benchmark.json"
         _write_json(benchmark_file, record)
+        if args.benchmark and execution_log is not None:
+            execution_log.attach(benchmark_file.parent)
         print(f"[{ordinal} · {model}] Benchmark: "
               + ", ".join(f"{key} {item['seconds']:.2f} с" for key, item in record["results"].items())
               + f" · выбран {backend}", flush=True)
@@ -389,6 +430,8 @@ def optimize_model(cfg, raw, *, args, overrides, ordinal, code, environment, res
         restore(database, snapshots, log=log)
         study, storage = open_study(database, model, manifest, log=log)
         try:
+            if execution_log is not None:
+                execution_log.attach(folder)
             complete = study.get_trials(deepcopy=False, states=(TrialState.COMPLETE,))
             initial = len(completed_search(study))
             log(f"Завершено {initial}/{trials} поисковых trials · {folder}")
@@ -437,6 +480,7 @@ def main():
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--device", choices=("cpu", "auto", "gpu"), default="cpu")
     parser.add_argument("--data-path", type=Path)
+    parser.add_argument("--expected-backend", choices=("cpu", "cuda", "opencl"), help="Проверить backend возобновляемого study")
     parser.add_argument("--verbose", type=int, choices=(0, 1, 2), default=1)
     parser.add_argument("--spaces", type=Path, help="JSON переопределений диапазонов по моделям")
     parser.add_argument("--benchmark-dir", type=Path, help="Каталог совместимых замеров для DEVICE=auto")
@@ -449,6 +493,8 @@ def main():
     modes.add_argument("--benchmark-before-tuning", action="store_true")
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
+    if args.expected_backend and args.model == "all":
+        parser.error("--expected-backend применяется к одной модели")
     if args.threads < 1 or args.trials < 1:
         parser.error("--threads и --trials должны быть положительными")
     if args.smoke and (args.trials > 3 or args.threads > 2 or args.device != "cpu"):
@@ -495,10 +541,29 @@ def main():
         runs = []
         for number, cfg in enumerate(configs, 1):
             model = cfg.model.name
-            relative = optimize_model(
-                cfg, raw, args=args, overrides=overrides, ordinal=f"{number}/{len(configs)}",
-                code=code, environment=environments[model], resolved=resolved.get(model),
-            )
+            with ExitStack() as stack:
+                log = None
+                if args.verbose == 2:
+                    log = StudyLog(stack)
+                    stack.enter_context(redirect_stdout(log.stream(sys.stdout)))
+                    stack.enter_context(redirect_stderr(log.stream(sys.stderr)))
+                    # Optuna's default handler may have captured stderr at import time.
+                    handler = logging.StreamHandler(sys.stderr)
+                    logger = optuna.logging.get_logger("optuna")
+                    optuna.logging.disable_default_handler()
+                    logger.addHandler(handler)
+                    stack.callback(optuna.logging.enable_default_handler)
+                    stack.callback(logger.removeHandler, handler)
+                try:
+                    relative = optimize_model(
+                        cfg, raw, args=args, overrides=overrides, ordinal=f"{number}/{len(configs)}",
+                        code=code, environment=environments[model], resolved=resolved.get(model),
+                        execution_log=log,
+                    )
+                except BaseException:
+                    if log is not None and log.file is not None:
+                        traceback.print_exc(file=log.file)
+                    raise
             runs.append(relative.as_posix())
         _write_json(args.output / ("benchmark_index.json" if args.benchmark else "run_index.json"), runs)
 
