@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 from collections import deque
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from html import escape
 from hashlib import sha256
 from pathlib import Path
@@ -249,6 +249,26 @@ def show_controls(project, colab):
     import ipywidgets as widgets
     from IPython.display import HTML, display
 
+    def row(*children):
+        return widgets.Box(children, layout=widgets.Layout(
+            width="100%", min_width="0", display="flex", flex_flow="row wrap", align_items="flex-start"
+        ))
+
+    def field(control, basis="10rem"):
+        title = control.description
+        control.description = ""
+        control.tooltip = title
+        control.layout = widgets.Layout(width="100%", min_width="0")
+        label = widgets.HTML(escape(title), layout=widgets.Layout(min_width="0"))
+        return widgets.VBox([label, control], layout=widgets.Layout(
+            flex=f"1 1 {basis}", min_width="0", max_width="100%", margin="0 0.6em 0.55em 0"
+        ))
+
+    def button(title, **kwargs):
+        return widgets.Button(description=title, layout=widgets.Layout(
+            width="auto", min_width="max-content", margin="0 0.5em 0.45em 0"
+        ), **kwargs)
+
     fields = {
         "model": widgets.Dropdown(description="Модель", options=("all", *MODELS)),
         "trials": widgets.BoundedIntText(description="Trials", min=1, max=10000, value=150),
@@ -257,7 +277,7 @@ def show_controls(project, colab):
         "verbose": widgets.Dropdown(description="VERBOSE", options=(0, 1, 2), value=1),
         "smoke": widgets.Checkbox(description="Smoke"),
         "benchmark_first": widgets.Checkbox(description="Benchmark перед тюнингом"),
-        "install_gpu_xgboost": widgets.Checkbox(description="Полная сборка XGBoost для Colab GPU"),
+        "install_gpu_xgboost": widgets.Checkbox(description="GPU-сборка XGBoost"),
         "repository": widgets.Text(description="REPOSITORY", value=REPOSITORY),
         "branch": widgets.Text(description="BRANCH", value=BRANCH),
         "commit": widgets.Text(description="COMMIT", placeholder="SHA или сохранённый pin"),
@@ -273,18 +293,19 @@ def show_controls(project, colab):
             if spec["kind"] == "categorical":
                 options = [("None" if v is None else str(v), "null" if v is None else json.dumps(v))
                            for v in spec["choices"]]
-                control = widgets.SelectMultiple(options=options, value=[v for _, v in options],
-                                                 rows=min(5, len(options)))
+                control = widgets.SelectMultiple(description="Допустимые значения", options=options,
+                                                 value=[v for _, v in options], rows=min(5, len(options)))
                 editors[model][name] = {"choices": control}
-                inputs = [control]
+                inputs = [field(control, "8rem")]
             else:
                 number = widgets.IntText if spec["kind"] == "int" else widgets.FloatText
                 keys = ["low", "high"]
                 if spec["kind"] == "int" and not spec.get("log"):
                     keys.append("step")
-                inputs = [number(value=spec.get(key, 1), description=key,
-                                 layout=widgets.Layout(width="155px")) for key in keys]
-                editors[model][name] = dict(zip(keys, inputs))
+                controls = {key: number(value=spec.get(key, 1), description=label)
+                            for key, label in zip(keys, ("Минимум", "Максимум", "Шаг"))}
+                inputs = [field(control, "7rem") for control in controls.values()]
+                editors[model][name] = controls
             conditions = [note for note in (
                 "log" if spec.get("log") else "",
                 " · ".join(spec["when"]) if spec.get("when") else "",
@@ -292,27 +313,35 @@ def show_controls(project, colab):
                 "CPU" if name in {"rsm", "random_strength"} else "",
                 "или 0" if spec.get("zero") else "",
             ) if note]
-            rows.append(widgets.HBox([widgets.Label(" · ".join((name, *conditions)),
-                                                    layout=widgets.Layout(width="285px")), *inputs],
-                                     layout=widgets.Layout(flex_flow="row wrap")))
+            heading = widgets.HTML(
+                f"<strong>{escape(name)}</strong>"
+                + (f" <small>{escape(' · '.join(conditions))}</small>" if conditions else ""),
+                layout=widgets.Layout(min_width="0"),
+            )
+            rows.append(widgets.VBox([heading, row(*inputs)], layout=widgets.Layout(min_width="0")))
         sections.append(widgets.VBox(rows))
     accordion = widgets.Accordion(children=sections, selected_index=None)
     for index, model in enumerate(MODELS):
         accordion.set_title(index, model)
-    json_editor = widgets.Textarea(description="JSON", layout=widgets.Layout(width="95%", height="105px"))
-    output = widgets.Output()
+    json_editor = widgets.Textarea(placeholder="Вставьте JSON пространства поиска",
+                                   layout=widgets.Layout(width="100%", min_width="0", height="105px"))
     status = widgets.HTML()
     download = widgets.HTML()
     monitor = widgets.HTML()
-    apply_button = widgets.Button(description="Применить")
-    import_button = widgets.Button(description="Импорт JSON")
-    export_button = widgets.Button(description="Экспорт JSON")
-    reset_button = widgets.Button(description="Исходные диапазоны")
-    benchmark_button = widgets.Button(description="Запустить benchmark", disabled=True)
-    tune_button = widgets.Button(description="Запустить тюнинг", button_style="warning", disabled=True)
-    load_button = widgets.Button(description="Открыть отчёт запуска")
-    reference_button = widgets.Button(description="Открыть эталон")
-    state = {"settings": None, "results": None, "busy": False, "last_action": None}
+    import_button = button("Импорт JSON")
+    export_button = button("Экспорт JSON")
+    reset_button = button("Сбросить диапазоны")
+    benchmark_button = button("Benchmark")
+    tune_button = button("Тюнинг", button_style="primary")
+    load_button = button("Результаты запуска")
+    reference_button = button("Эталон", button_style="info")
+    confirm_button = button("Подтвердить запуск", button_style="warning")
+    cancel_button = button("Отмена")
+    review = widgets.HTML()
+    confirmation = widgets.VBox([review, row(confirm_button, cancel_button)],
+                                layout=widgets.Layout(display="none", min_width="0"))
+    state = {"results": None, "busy": False}
+    pending = None
 
     def read_spaces():
         return normalize_spaces({
@@ -331,29 +360,52 @@ def show_controls(project, colab):
                 for key, control in controls.items():
                     control.value = tuple(json.dumps(value) for value in spec[key]) if key == "choices" else spec.get(key, 1)
 
-    def toggle_ready(ready):
-        benchmark_button.disabled = tune_button.disabled = not ready
+    def cancel():
+        nonlocal pending
+        pending = None
+        confirmation.layout.display = "none"
 
     def dirty(change):
-        if not state["busy"]:
-            state["settings"] = None
-            toggle_ready(False)
-            status.value = "Параметры изменены. Нажмите «Применить»."
+        if pending is not None:
+            cancel()
+            status.value = "Настройки изменились. Для запуска снова выберите действие."
 
-    def apply():
+    def preview(action):
+        nonlocal pending
+        if state["busy"]:
+            return
+        cancel()
+        status.value = ""
         settings = Settings(**{key: w.value for key, w in fields.items()}, spaces=read_spaces())
         settings.validate()
-        state["settings"] = settings
-        state["last_action"] = None
-        toggle_ready(True)
-        wheel = "полная сборка XGBoost" if colab and settings.gpu_wheel else (
-            "CPU-сборка XGBoost" if colab else "текущее локальное окружение")
-        auto = " · auto выбирает по совместимому benchmark" if settings.device == "auto" else ""
-        benchmark_first = "с benchmark" if settings.benchmark_first else "без автоматического benchmark"
-        status.value = (f"<b>{settings.model}</b> · {settings.device}{auto} · {settings.trials} trials · "
-                        f"{settings.threads} поток(а) · VERBOSE {settings.verbose} · {benchmark_first} · {wheel}. "
-                        "Random Forest работает на CPU.")
-        print(json.dumps(asdict(settings), ensure_ascii=False, indent=2))
+        action_name = "Benchmark" if action == "benchmark" else "Тюнинг"
+        if action == "tune" and settings.benchmark_first:
+            action_name += " с предварительным benchmark"
+        if settings.smoke:
+            action_name += " · Smoke"
+        wheel = "полная сборка XGBoost" if settings.gpu_wheel else "CPU-сборка XGBoost"
+        details = [
+            f"{settings.model} · устройство {settings.device} · VERBOSE {settings.verbose}",
+            f"Потоки: {settings.threads}",
+            f"RUN_NAME: {settings.run_name}",
+            f"Репозиторий: {settings.repository}",
+            f"Ветка: {settings.branch}",
+            f"SHA: {settings.commit or 'из сохранённого pin или текущей ревизии'}",
+        ]
+        if action == "tune":
+            details.insert(1, f"Целевой бюджет на модель: {settings.trials} trials")
+        if settings.device == "auto":
+            details.append("Устройство выбирается по совместимому benchmark")
+        if settings.spaces:
+            details.append("Изменены диапазоны: " + ", ".join(settings.spaces))
+        if settings.legacy:
+            details.append("Исходный runner")
+        if colab:
+            details.append(wheel)
+        review.value = (f"<div style='overflow-wrap:anywhere'><strong>{escape(action_name)}</strong><ul>"
+                        + "".join(f"<li>{escape(item)}</li>" for item in details) + "</ul></div>")
+        pending = (action, settings)
+        confirmation.layout.display = "flex"
 
     def export():
         content = json.dumps(read_spaces(), ensure_ascii=False, indent=2)
@@ -370,22 +422,24 @@ def show_controls(project, colab):
         if not path.is_dir():
             raise ValueError(f"Нет отчётов в {path}")
         state["results"] = path
-        print(f"Отчёты выбраны: {path}. Выполните ячейки отчёта, чтобы обновить таблицы и графики.")
+        reference_button.button_style = ""
+        load_button.button_style = "info"
+        status.value = (f"Открыт запуск <strong>{escape(run_name)}</strong>. "
+                        "Выполните ячейки отчёта, чтобы обновить таблицы и графики.")
 
     def select_reference():
         state["results"] = None
-        print("Выбран эталон. Выполните ячейки отчёта, чтобы обновить таблицы и графики.")
+        reference_button.button_style = "info"
+        load_button.button_style = ""
+        status.value = "Выбран эталон. Выполните ячейки отчёта, чтобы обновить таблицы и графики."
 
-    def invoke(action):
-        settings = state["settings"]
-        if settings is None or state["busy"]:
+    def invoke():
+        if pending is None or state["busy"]:
             return
-        if state["last_action"] == action:
-            print("Повторный запуск требует повторного применения настроек.")
-            return
-        state["last_action"] = action
+        action, settings = pending
+        cancel()
         state["busy"] = True
-        toggle_ready(False)
+        benchmark_button.disabled = tune_button.disabled = True
         try:
             recent = deque(maxlen=30 if settings.verbose == 2 else 8)
             summaries = {}
@@ -400,24 +454,26 @@ def show_controls(project, colab):
                         recent.append(line)
                     latest = ""
                 lines = [*summaries.values(), *recent, *([latest] if latest else [])]
-                monitor.value = "<pre style='white-space:pre-wrap'>" + escape("\n".join(lines)) + "</pre>"
+                monitor.value = ("<pre style='white-space:pre-wrap;overflow-wrap:anywhere'>"
+                                 + escape("\n".join(lines)) + "</pre>")
 
             monitor.value = ""
             path = run_action(project, colab, settings, action, emit=stream)
             if action == "tune":
                 state["results"] = path
-                print("Выполните ячейки отчёта для просмотра результатов этого запуска.")
+                reference_button.button_style = ""
+                load_button.button_style = "info"
+                status.value = "Выполните ячейки отчёта для просмотра результатов этого запуска."
         finally:
             state["busy"] = False
-            toggle_ready(state["settings"] is not None)
+            benchmark_button.disabled = tune_button.disabled = False
 
     def bind(button, callback):
-        @output.capture(clear_output=True, wait=True)
         def clicked(_):
             try:
                 callback()
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                print(exc)
+                status.value = f"<strong>{escape(str(exc))}</strong>"
         button.on_click(clicked)
 
     for w in fields.values():
@@ -426,17 +482,45 @@ def show_controls(project, colab):
         for controls in params.values():
             for control in controls.values():
                 control.observe(dirty, "value")
-    bind(apply_button, apply)
     bind(reset_button, lambda: fill_spaces({}))
     bind(import_button, lambda: fill_spaces(normalize_spaces(json.loads(json_editor.value))))
     bind(export_button, export)
-    bind(benchmark_button, lambda: invoke("benchmark"))
-    bind(tune_button, lambda: invoke("tune"))
+    bind(benchmark_button, lambda: preview("benchmark"))
+    bind(tune_button, lambda: preview("tune"))
+    bind(confirm_button, invoke)
+    bind(cancel_button, cancel)
     bind(load_button, load)
     bind(reference_button, select_reference)
-    controls = widgets.VBox([*fields.values(), accordion, json_editor,
-                             widgets.HBox([import_button, export_button, reset_button]), download,
-                             widgets.HBox([apply_button, benchmark_button, tune_button, load_button, reference_button],
-                                          layout=widgets.Layout(flex_flow="row wrap")), status, monitor, output])
-    display(HTML("По умолчанию открыт эталон. Кнопки запуска активируются после применения настроек."), controls)
+
+    spaces = widgets.VBox([
+        accordion, widgets.HTML("JSON пространства поиска"), json_editor,
+        row(import_button, export_button, reset_button), download,
+    ], layout=widgets.Layout(width="100%", min_width="0"))
+    switches = [fields[key] for key in ("smoke", "benchmark_first", "install_gpu_xgboost", "legacy")]
+    for switch in switches:
+        switch.indent = False
+        switch.layout = widgets.Layout(width="100%", min_width="0")
+    advanced = widgets.VBox([
+        row(field(fields["threads"]), field(fields["run_name"], "13rem")),
+        *switches,
+        row(field(fields["repository"], "20rem")),
+        row(field(fields["branch"], "13rem"), field(fields["commit"], "13rem")),
+    ], layout=widgets.Layout(width="100%", min_width="0"))
+
+    def closed(title, content):
+        block = widgets.Accordion(children=[content], selected_index=None,
+                                  layout=widgets.Layout(width="100%", min_width="0"))
+        block.set_title(0, title)
+        return block
+
+    controls = widgets.VBox([
+        row(*(field(fields[key]) for key in ("model", "trials", "device", "verbose"))),
+        row(benchmark_button, tune_button),
+        confirmation, status,
+        row(reference_button, load_button),
+        closed("Пространства поиска", spaces),
+        closed("Расширенные настройки", advanced),
+        monitor,
+    ], layout=widgets.Layout(width="100%", max_width="58rem", min_width="0"))
+    display(controls)
     return state
