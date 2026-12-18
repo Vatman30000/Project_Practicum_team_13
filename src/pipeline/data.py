@@ -86,12 +86,15 @@ def load_dataset(
     dataset: str = "joebeachcapital/seoul-bike-sharing/versions/1",
     *,
     target: str = "rented_bike_count",
+    row_limit: int | None = None,
 ) -> pd.DataFrame:
     """Загружает датасет (локальный CSV или через kagglehub) и нормализует.
 
     Возвращает DataFrame с нормализованными колонками, колонкой `date`
     типа datetime и признаком `timestamp` для сортировки. Целевая колонка
     по умолчанию — `rented_bike_count`. Источник и хеш CSV доступны в attrs.
+    Для закреплённого CSV `row_limit` ограничивает разбор первыми строками
+    исходного файла. Хеш относится ко всему файлу.
     """
     if data_path:
         csv_path = Path(data_path).expanduser().resolve()
@@ -100,8 +103,11 @@ def load_dataset(
 
         csv_path = Path(kagglehub.dataset_download(dataset), "SeoulBikeData.csv").resolve()
 
+    if row_limit is not None and not 0 < row_limit <= 8760:
+        raise ValueError("row_limit должен лежать в диапазоне от 1 до 8760")
+    expected_rows = 8760 if row_limit is None else row_limit
     content = csv_path.read_bytes()
-    df = pd.read_csv(BytesIO(content), encoding="unicode_escape")
+    df = pd.read_csv(BytesIO(content), encoding="unicode_escape", nrows=row_limit)
 
     df.columns = [norm_col(c) for c in df.columns]
     df = df.rename(columns=_RENAME_MAP)
@@ -119,8 +125,8 @@ def load_dataset(
 
     if df["timestamp"].duplicated().any():
         raise ValueError("В данных есть повторяющиеся комбинации дата + час")
-    if len(df) != 8760:
-        raise ValueError(f"Ожидалось 8760 строк, получено {len(df)}")
+    if len(df) != expected_rows:
+        raise ValueError(f"Ожидалось {expected_rows} строк, получено {len(df)}")
     if not df["timestamp"].diff().iloc[1:].eq(pd.Timedelta(hours=1)).all():
         raise ValueError("Временная сетка должна быть непрерывной с шагом в один час")
 
