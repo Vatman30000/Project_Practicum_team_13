@@ -98,6 +98,27 @@ def _evaluate_all_hours(frame, predictions: pd.Series, target) -> dict:
     }
 
 
+def _input_columns(cfg: PipelineConfig) -> tuple[list[str], list[str]]:
+    return feature_groups(cfg.features, target=cfg.target) if cfg.model.name != "dummy" else ([], [])
+
+
+def _model_inputs(cfg: PipelineConfig, frame, cols):
+    if cfg.model.name != "dummy":
+        frame = add_features(frame, cfg.features)
+    return frame[cols], frame[cfg.target]
+
+
+def _configured_pipeline(cfg: PipelineConfig, num_cols, cat_cols) -> Pipeline:
+    return build_pipeline(
+        cfg.model.name,
+        cfg.model.params,
+        num_cols=num_cols,
+        cat_cols=cat_cols,
+        random_state=cfg.random_state,
+        clip_negative=cfg.clip_negative,
+        numeric_scaler=cfg.numeric_scaler,
+    )
+
 def run(
     cfg: PipelineConfig,
     *,
@@ -107,18 +128,9 @@ def run(
     """Выполняет прогон и возвращает метрики и сведения для его воспроизведения."""
     cfg = deepcopy(cfg)
     keep_non_functioning = cfg.split.keep_non_functioning
-    use_features = cfg.model.name != "dummy"
-    num_cols, cat_cols = feature_groups(cfg.features, target=cfg.target) if use_features else ([], [])
+    num_cols, cat_cols = _input_columns(cfg)
     cols = num_cols + cat_cols
-    pipeline = build_pipeline(
-        cfg.model.name,
-        cfg.model.params,
-        num_cols=num_cols,
-        cat_cols=cat_cols,
-        random_state=cfg.random_state,
-        clip_negative=cfg.clip_negative,
-        numeric_scaler=cfg.numeric_scaler,
-    )
+    pipeline = _configured_pipeline(cfg, num_cols, cat_cols)
 
     cv = make_time_series_cv(cfg.split)
     if cfg.tuning.method != "none" and not cfg.tuning.param_distributions:
@@ -161,11 +173,8 @@ def run(
         "cv_folds": folds,
     }
     print(f"Сплит (train/val/test): {len(train_df)} / {len(val_df)} / {len(test_df)}")
-    if use_features:
-        train_df = add_features(train_df, cfg.features)
-        val_df = add_features(val_df, cfg.features)
-    X_train, y_train = train_df[cols], train_df[cfg.target]
-    X_val, y_val = val_df[cols], val_df[cfg.target]
+    X_train, y_train = _model_inputs(cfg, train_df, cols)
+    X_val, y_val = _model_inputs(cfg, val_df, cols)
 
     baseline_folds = cross_validate(pipeline, X_train, y_train, cv)
     pipeline.fit(X_train, y_train)
@@ -200,11 +209,10 @@ def run(
         }
 
     if cfg.evaluate_test:
-        if use_features:
-            test_df = add_features(test_df, cfg.features)
-        test_predictions = pd.Series(pipeline.predict(test_df[cols]), index=test_df.index)
+        X_test, y_test = _model_inputs(cfg, test_df, cols)
+        test_predictions = pd.Series(pipeline.predict(X_test), index=X_test.index)
         selected["test_metrics"] = regression_metrics(
-            test_df[cfg.target], test_predictions, clip_negative=False
+            y_test, test_predictions, clip_negative=False
         )
         if all_hours is not None:
             all_hours["test"] = _evaluate_all_hours(all_test, test_predictions, cfg.target)

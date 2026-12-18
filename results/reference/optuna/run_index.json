@@ -1,0 +1,6 @@
+[
+  "full/random_forest/cpu",
+  "full/catboost/cpu",
+  "full/lightgbm/cpu",
+  "full/xgboost/cpu"
+]

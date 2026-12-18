@@ -20,6 +20,12 @@ dependencies = [
     "holidays>=0.109",
 ]
 
+[project.optional-dependencies]
+optuna = [
+    "optuna>=4,<6",
+    "threadpoolctl>=3",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",

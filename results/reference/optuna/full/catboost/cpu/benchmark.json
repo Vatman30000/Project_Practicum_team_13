@@ -1,0 +1,20 @@
+{
+  "model": "catboost",
+  "device": {
+    "requested": "cpu",
+    "reason": "CPU выбран"
+  },
+  "results": {
+    "cpu": {
+      "seconds": 0.2666454850000264,
+      "rmse": 149.33259472537924,
+      "trees": 50
+    }
+  },
+  "threads": 2,
+  "dataset_sha256": "373339b71a8935d69e9af0abf26a70744632119862eeb3919efb389a7b749c60",
+  "code": {
+    "commit": "fb211494ead8ff8c988776a6e7f541df134b5d14",
+    "pipeline_sha256": "2b0e22829d454a6ae1caa0a019eb3a8b5fb46ee4d856844ee2845bfb1c09f6e2"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "selected": {
+    "trial": 125,
+    "slot": 124,
+    "kind": "search",
+    "state": "COMPLETE",
+    "cv_rmse": 297.65273327021,
+    "cv_std": 103.78178796078791,
+    "fold_rmse": [
+      121.64454283973106,
+      356.79853269622123,
+      385.89265354689144,
+      326.2752039979963
+    ],
+    "seconds": 13.44199528900026,
+    "params": {
+      "iterations": 1950,
+      "learning_rate": 0.01721586945722293,
+      "depth": 3,
+      "l2_leaf_reg": 8.137202986875531,
+      "bootstrap_type": "Bayesian",
+      "bagging_temperature": 1.3677842648417842,
+      "random_strength": 0.6012450242883726,
+      "rsm": 0.9860015637823472
+    },
+    "suggestions": {
+      "iterations": 1950,
+      "learning_rate": 0.01721586945722293,
+      "depth": 3,
+      "l2_leaf_reg": 8.137202986875531,
+      "bootstrap_type": "Bayesian",
+      "bagging_temperature": 1.3677842648417842,
+      "random_strength": 0.6012450242883726,
+      "rsm": 0.9860015637823472
+    },
+    "model_params": {
+      "iterations": 1950,
+      "learning_rate": 0.01721586945722293,
+      "depth": 3,
+      "loss_function": "RMSE",
+      "allow_writing_files": false,
+      "verbose": 0,
+      "random_seed": 42,
+      "l2_leaf_reg": 8.137202986875531,
+      "bootstrap_type": "Bayesian",
+      "bagging_temperature": 1.3677842648417842,
+      "random_strength": 0.6012450242883726,
+      "rsm": 0.9860015637823472,
+      "thread_count": 2,
+      "task_type": "CPU"
+    }
+  },
+  "best_search": {
+    "trial": 125,
+    "slot": 124,
+    "kind": "search",
+    "state": "COMPLETE",
+    "cv_rmse": 297.65273327021,
+    "cv_std": 103.78178796078791,
+    "fold_rmse": [
+      121.64454283973106,
+      356.79853269622123,
+      385.89265354689144,
+      326.2752039979963
+    ],
+    "seconds": 13.44199528900026,
+    "params": {
+      "iterations": 1950,
+      "learning_rate": 0.01721586945722293,
+      "depth": 3,
+      "l2_leaf_reg": 8.137202986875531,
+      "bootstrap_type": "Bayesian",
+      "bagging_temperature": 1.3677842648417842,
+      "random_strength": 0.6012450242883726,
+      "rsm": 0.9860015637823472
+    },
+    "suggestions": {
+      "iterations": 1950,
+      "learning_rate": 0.01721586945722293,
+      "depth": 3,
+      "l2_leaf_reg": 8.137202986875531,
+      "bootstrap_type": "Bayesian",
+      "bagging_temperature": 1.3677842648417842,
+      "random_strength": 0.6012450242883726,
+      "rsm": 0.9860015637823472
+    },
+    "model_params": {
+      "iterations": 1950,
+      "learning_rate": 0.01721586945722293,
+      "depth": 3,
+      "loss_function": "RMSE",
+      "allow_writing_files": false,
+      "verbose": 0,
+      "random_seed": 42,
+      "l2_leaf_reg": 8.137202986875531,
+      "bootstrap_type": "Bayesian",
+      "bagging_temperature": 1.3677842648417842,
+      "random_strength": 0.6012450242883726,
+      "rsm": 0.9860015637823472,
+      "thread_count": 2,
+      "task_type": "CPU"
+    }
+  },
+  "boundary_hits": {
+    "depth": {
+      "value": 3,
+      "edge": "lower",
+      "range": [
+        3,
+        8
+      ]
+    }
+  }
+}
