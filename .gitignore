@@ -19,3 +19,6 @@ wheels/
 .ipynb_checkpoints/
 /runs/
 catboost_info/
+
+/docs/
+/files/
